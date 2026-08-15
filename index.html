@@ -1,0 +1,4743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shootflow - From card to client, automatically</title>
+<meta name="description" content="Shootflow copies, converts, compresses, uploads and notifies - automatically, while the photographer is still on site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05070C;
+    --panel:#0B0F17;
+    --panel-2:#0F1420;
+    --line:#1B2130;
+    --cyan:#34C1C9;
+    --blue:#42708F;
+    --indigo:#361D70;
+    --indigo-bright:#5B3FD6;
+    --text:#E8ECF4;
+    --text-dim:#8A93A6;
+    --text-mute:#565F72;
+    --radius:14px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--cyan);color:#00151a;}
+
+  h1,h2,h3,.display{
+    font-family:'Space Grotesk',sans-serif;
+    letter-spacing:-0.02em;
+  }
+  .mono{
+    font-family:'JetBrains Mono',monospace;
+    letter-spacing:0;
+  }
+
+  a{color:inherit;text-decoration:none;}
+  img{max-width:100%;display:block;}
+
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  /* subtle grid texture */
+  .bg-grid{
+    position:fixed;
+    inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size:64px 64px;
+    pointer-events:none;
+    z-index:0;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:fixed;
+    top:0;left:0;right:0;
+    z-index:100;
+    padding:20px 0;
+    background:linear-gradient(to bottom, rgba(5,7,12,0.9), rgba(5,7,12,0));
+    backdrop-filter:blur(6px);
+  }
+  nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .nav-brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight:600;
+    font-size:1.05rem;
+  }
+  .nav-brand img{height:26px;width:auto;}
+  .nav-links{
+    display:flex;
+    gap:36px;
+    font-size:0.9rem;
+    color:var(--text-dim);
+  }
+  .nav-links a{transition:color .2s;}
+  .nav-links a:hover{color:var(--cyan);}
+  .nav-cta{
+    font-size:0.85rem;
+    padding:9px 18px;
+    border:1px solid rgba(52,193,201,0.35);
+    border-radius:8px;
+    color:var(--cyan);
+    transition:all .2s;
+    white-space:nowrap;
+  }
+  .nav-cta:hover{
+    background:rgba(52,193,201,0.1);
+    border-color:var(--cyan);
+  }
+  @media (max-width:820px){
+    .nav-links{display:none;}
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    z-index:1;
+    padding:200px 0 80px;
+    text-align:center;
+  }
+  .hero h1{
+    font-size:clamp(2.4rem, 6vw, 4.6rem);
+    line-height:1.05;
+    font-weight:600;
+    max-width:920px;
+    margin:0 auto 24px;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(100deg, var(--cyan), var(--blue) 55%, var(--indigo-bright));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .hero p{
+    font-size:1.15rem;
+    color:var(--text-dim);
+    max-width:600px;
+    margin:0 auto 16px;
+    line-height:1.6;
+  }
+  .hero p:last-of-type{
+    margin-bottom:40px;
+  }
+  .hero .tagline{
+    font-size:0.98rem;
+    color:var(--text-mute);
+  }
+  .hero-ctas{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  .btn-primary{
+    background:linear-gradient(100deg, var(--cyan), var(--indigo-bright));
+    color:#04070d;
+    font-weight:600;
+    padding:14px 28px;
+    border-radius:9px;
+    font-size:0.95rem;
+    box-shadow:0 0 0 1px rgba(255,255,255,0.05), 0 12px 30px -10px rgba(52,193,201,0.5);
+    transition:transform .2s, box-shadow .2s;
+  }
+  .btn-primary:hover{
+    transform:translateY(-1px);
+    box-shadow:0 0 0 1px rgba(255,255,255,0.08), 0 16px 36px -10px rgba(52,193,201,0.65);
+  }
+  .btn-ghost{
+    padding:14px 26px;
+    border-radius:9px;
+    border:1px solid var(--line);
+    color:var(--text);
+    font-size:0.95rem;
+    font-weight:500;
+    transition:border-color .2s, background .2s;
+  }
+  .btn-ghost:hover{
+    border-color:var(--text-dim);
+    background:rgba(255,255,255,0.03);
+  }
+
+  .stat-strip{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:24px;
+    max-width:1000px;
+    margin:80px auto 0;
+    padding:0 20px;
+  }
+  .stat-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:32px 26px 28px;
+    text-align:center;
+  }
+  .stat-num{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:3rem;
+    font-weight:700;
+    line-height:1;
+    background:linear-gradient(100deg, var(--cyan), var(--blue));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    margin-top:20px;
+  }
+  /* the third stat reads as a phrase ("Less than 15 mins") rather than
+     a short number like the other two ("250%", "70%") - a smaller,
+     responsive size keeps it from overflowing or wrapping awkwardly
+     inside the same card width */
+  .stat-num-text{
+    font-size:clamp(1.5rem, 5.5vw, 2.1rem);
+    line-height:1.15;
+  }
+  .stat-label{
+    font-size:1.3rem;
+    font-weight:600;
+    color:var(--text);
+    margin-top:8px;
+    line-height:1.3;
+  }
+  .stat-visual{
+    height:64px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+
+  /* stat 1: traditional vs shootflow speed bars */
+  .speed-bar-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .speed-bar-row:last-child{margin-bottom:0;}
+  .speed-bar-label{
+    font-size:0.66rem;
+    color:var(--text-mute);
+    width:62px;
+    flex-shrink:0;
+    text-align:left;
+  }
+  .speed-bar-track{
+    flex:1;
+    height:8px;
+    border-radius:100px;
+    background:var(--line);
+    overflow:hidden;
+  }
+  .speed-bar-fill{
+    height:100%;
+    border-radius:100px;
+    width:0%;
+  }
+  .speed-bar-slow{background:linear-gradient(90deg, #8a6a4a, #B8875F);}
+  .speed-bar-fast{background:linear-gradient(90deg, var(--cyan), var(--indigo-bright)); box-shadow:0 0 8px rgba(52,193,201,0.4);}
+  .speed-bar-time{
+    font-size:0.62rem;
+    color:var(--text-mute);
+    width:28px;
+    flex-shrink:0;
+    text-align:right;
+  }
+
+  /* stat 2: file size shrinking visual */
+  .stat-visual-shrink{
+    flex-direction:row;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+  }
+  .shrink-box{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:8px;
+    background:rgba(52,193,201,0.1);
+    border:1.5px solid rgba(52,193,201,0.35);
+    transition:width .6s cubic-bezier(0.34, 1.2, 0.64, 1), height .6s cubic-bezier(0.34, 1.2, 0.64, 1);
+  }
+  .shrink-box-before{
+    width:56px; height:56px;
+  }
+  .shrink-box-after{
+    width:56px; height:56px;
+  }
+  .shrink-box-after.shrunk{
+    width:22px; height:22px;
+  }
+  .shrink-box-label{
+    font-size:0.56rem;
+    color:var(--cyan);
+    white-space:nowrap;
+  }
+  .shrink-box-after .shrink-box-label{font-size:0.5rem;}
+  .shrink-arrow{
+    color:var(--text-mute);
+    font-size:1.1rem;
+  }
+
+  /* stat 3: countdown clock */
+  .stat-visual-clock{
+    flex-direction:row;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+  .clock-svg{
+    width:64px; height:64px;
+    transform:rotate(-90deg);
+  }
+  .clock-track{
+    fill:none;
+    stroke:var(--line);
+    stroke-width:7;
+  }
+  .clock-fill{
+    fill:none;
+    stroke:var(--cyan);
+    stroke-width:7;
+    stroke-linecap:round;
+    stroke-dasharray:264;
+    stroke-dashoffset:0;
+    transition:stroke-dashoffset .05s linear;
+  }
+  .clock-center{
+    position:absolute;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    font-size:0.72rem;
+    color:var(--text);
+    font-weight:600;
+  }
+
+  @media (max-width:820px){
+    .stat-strip{grid-template-columns:1fr; max-width:360px;}
+  }
+
+  /* ---------- HUB & SPOKE NETWORK ---------- */
+  .network-section{
+    position:relative;
+    z-index:1;
+    padding:120px 0 100px;
+  }
+  .network-stage{
+    position:relative;
+    width:100%;
+    max-width:980px;
+    margin:0 auto;
+    aspect-ratio:900/620;
+  }
+  .network-stage svg{
+    width:100%;
+    height:100%;
+    display:block;
+    overflow:visible;
+  }
+
+  .net-line{
+    stroke:rgba(139,148,171,0.16);
+    stroke-width:1.4;
+    fill:none;
+    stroke-linejoin:round;
+    transition:stroke-dashoffset 0.6s ease;
+  }
+
+  .net-node-studio{
+    fill:var(--panel-2);
+    stroke:var(--cyan);
+    stroke-width:1.6;
+  }
+  .net-node-photo{
+    fill:var(--panel-2);
+    stroke:#7a6ee6;
+    stroke-width:1.4;
+  }
+  .net-node-icon{
+    font-size:15px;
+    text-anchor:middle;
+    dominant-baseline:central;
+    pointer-events:none;
+  }
+  .net-node-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    fill:var(--text-mute);
+    text-anchor:middle;
+    pointer-events:none;
+  }
+  .net-node-label.studio-label{fill:var(--cyan); font-weight:600;}
+  /* the how-it-works section's node labels need to be readable at a
+     glance while scrolling, so they're noticeably bigger than the
+     smaller ambient hub-and-spoke network's labels further down the
+     page - a dedicated class rather than changing the shared base rule */
+  .net-node-label.hiw-node-label{
+    font-size:9.6px;
+    font-weight:600;
+  }
+
+  .net-pulse{
+    filter:url(#softGlow);
+  }
+
+  .network-legend{
+    display:flex;
+    justify-content:center;
+    gap:32px;
+    margin-top:36px;
+    flex-wrap:wrap;
+  }
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.78rem;
+    color:var(--text-dim);
+  }
+  .legend-dot{
+    width:9px;height:9px;
+    border-radius:50%;
+    display:inline-block;
+  }
+  .dot-studio{background:var(--panel-2); border:2px solid var(--cyan);}
+  .dot-photo{background:var(--panel-2); border:2px solid #7a6ee6;}
+  .dot-pulse{background:var(--cyan); box-shadow:0 0 8px var(--cyan);}
+
+  @media (max-width:640px){
+    .net-node-label{font-size:10px;}
+    .net-node-icon{font-size:13px;}
+    /* full-bleed: break the network stage out of .wrap's side padding so
+       it spans the full viewport width on mobile, rather than sitting
+       inset like the rest of the page content. */
+    .network-stage{
+      max-width:none;
+      width:100vw;
+      margin-left:calc(50% - 50vw);
+      margin-right:calc(50% - 50vw);
+      overflow-x:clip; /* not "hidden" - per the CSS spec, overflow-x:hidden combined with the default overflow-y:visible gets computed as overflow-y:auto, which was turning this into a scrollable box; overflow-x:clip avoids that spec quirk while still preventing the scaled-up SVG below from causing horizontal scroll */
+    }
+    /* scaling the container's width alone doesn't make the SVG's content
+       any bigger, since it scales proportionally to fit - preserveAspectRatio
+       keeps the same visual density regardless of container size. A direct
+       transform scale is what actually makes the nodes, lines and text
+       larger on screen, rather than just adding empty space around them. */
+    .network-stage svg{
+      transform:scale(1.35);
+      transform-origin:center center;
+    }
+  }
+
+  /* ---------- HOW IT WORKS (scroll intro + walkthrough) ---------- */
+  .hiw-section{
+    position:relative;
+    z-index:1;
+    height:220vh; /* enough runway for the sticky pin to hold through the automatic playback, without requiring excessive scrolling */
+  }
+  .hiw-sticky{
+    position:sticky;
+    top:0;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+
+  .hiw-stage{
+    position:relative;
+    width:min(2200px, 99vw);
+    height:min(1100px, 92vh);
+  }
+  .hiw-stage svg{
+    width:100%;
+    height:100%;
+    display:block;
+    overflow:visible;
+  }
+
+  /* editor progress-bar UI, drawn as an HTML overlay positioned to sit
+     next to the editor nodes rather than inside the SVG, so real text
+     rendering and a real progress bar can be used */
+  .hiw-editor-panel{
+    position:absolute;
+    width:150px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:10px 12px;
+    opacity:0;
+    transform:translateY(6px);
+    transition:opacity .35s ease, transform .35s ease;
+    pointer-events:none;
+    z-index:4;
+  }
+  .hiw-editor-panel.show{
+    opacity:1;
+    transform:translateY(0);
+  }
+  .hiw-editor-panel-wide{
+    width:190px;
+  }
+  .hiw-editor-panel-multi{
+    width:150px;
+  }
+  .hiw-editor-panel-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.62rem;
+    color:var(--text-mute);
+    margin-bottom:6px;
+  }
+  /* one row per shoot currently being edited - several can be present
+     at once, since the editor works on multiple shoots in parallel */
+  .hiw-editor-rows{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .hiw-editor-row-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.58rem;
+    color:var(--text-mute);
+    margin-bottom:3px;
+  }
+  .hiw-editor-row-track{
+    height:4px;
+    border-radius:100px;
+    background:var(--line);
+    overflow:hidden;
+  }
+  .hiw-editor-row-fill{
+    height:100%;
+    border-radius:100px;
+    width:0%;
+    background:linear-gradient(90deg, #7a6ee6, var(--indigo-bright));
+  }
+  .hiw-editor-row-pct{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.56rem;
+    color:var(--text-mute);
+    margin-top:3px;
+    text-align:right;
+  }
+  .hiw-editor-panel-status{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.68rem;
+    color:var(--cyan);
+    display:flex;
+    align-items:flex-start;
+    gap:6px;
+    line-height:1.4;
+  }
+  .hiw-editor-panel-status::before{
+    content:'';
+    width:6px; height:6px;
+    border-radius:50%;
+    background:var(--cyan);
+    box-shadow:0 0 6px var(--cyan);
+    flex-shrink:0;
+    margin-top:4px;
+  }
+
+  .hiw-node-caption{
+    position:absolute;
+    text-align:center;
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.72rem;
+    color:var(--cyan);
+    opacity:0;
+    transform:translateY(-6px);
+    transition:opacity .4s ease, transform .4s ease;
+    pointer-events:none;
+    z-index:6;
+    max-width:220px;
+  }
+  /* short leader line connecting a caption to the node it describes -
+     length and rotation are set inline per-instance via JS, matching
+     each caption's specific offset from its node */
+  .hiw-node-connector{
+    position:absolute;
+    height:1px;
+    background:linear-gradient(90deg, var(--cyan), rgba(52,193,201,0.15));
+    opacity:0;
+    transition:opacity .4s ease;
+    pointer-events:none;
+    z-index:5;
+  }
+  .hiw-node-connector.show{
+    opacity:0.7;
+  }
+  /* delivery "impact" moment - a brief scale bounce on the client node
+     itself, an expanding ring burst, and a bold confirmation label, all
+     firing together the instant the shoot actually arrives */
+  .hiw-client-bounce{
+    animation:hiwClientBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin:center;
+    transform-box:fill-box;
+  }
+  @keyframes hiwClientBounce{
+    0%{transform:scale(1);}
+    40%{transform:scale(1.35);}
+    100%{transform:scale(1);}
+  }
+  .hiw-delivery-burst{
+    fill:none;
+    stroke:#3fd48a;
+    stroke-width:2.5;
+    opacity:0;
+  }
+  .hiw-delivery-burst.fire{
+    animation:hiwDeliveryBurst 0.9s ease-out;
+  }
+  @keyframes hiwDeliveryBurst{
+    0%{r:36; opacity:0.9; stroke-width:3;}
+    100%{r:90; opacity:0; stroke-width:0.5;}
+  }
+  .hiw-delivered-label{
+    position:absolute;
+    text-align:center;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:1.15rem;
+    font-weight:700;
+    color:#3fd48a;
+    text-shadow:0 0 18px rgba(63,212,138,0.6);
+    opacity:0;
+    transform:translateY(8px) scale(0.9);
+    transition:opacity .4s ease, transform .4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events:none;
+    z-index:9;
+    white-space:nowrap;
+  }
+  .hiw-delivered-label.show{
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+  /* the "this happens in the background" text beat shown between the
+     solo delivery and the crowd sequence starting - a slim bar anchored
+     to the bottom of the viewport rather than a full overlay, so it
+     never covers any part of the animation above it */
+  .hiw-beat{
+    position:absolute;
+    left:0; right:0;
+    bottom:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:22px 40px 28px;
+    background:linear-gradient(180deg, rgba(5,7,12,0) 0%, var(--panel) 40%);
+    opacity:0;
+    transform:translateY(12px);
+    pointer-events:none;
+    transition:opacity .4s ease, transform .4s ease;
+    z-index:10;
+  }
+  .hiw-beat.show{
+    opacity:1;
+    transform:translateY(0);
+  }
+  .hiw-beat-title{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(1.05rem,2vw,1.3rem);
+    font-weight:600;
+    color:var(--text);
+    margin-bottom:6px;
+  }
+  .hiw-beat-text{
+    font-size:0.84rem;
+    color:var(--text-dim);
+    max-width:480px;
+    line-height:1.45;
+  }
+  .hiw-node-caption.show{
+    opacity:1;
+    transform:translateY(0);
+  }
+  /* nodes scaled down a bit on desktop - the transform:scale() approach
+     (rather than editing the JS-side radii directly, which are the
+     shared baseline both desktop and mobile build from) keeps this
+     purely a desktop-only visual adjustment; mobile's own scale-UP rule
+     inside the breakpoint below takes over at narrower viewports and is
+     unaffected by this */
+  @media (min-width:721px){
+    .hiw-node-badge{
+      transform:scale(0.8);
+    }
+  }
+
+  @media (max-width:720px){
+    .hiw-stage{height:min(600px, 78vh);}
+    .hiw-editor-panel{width:120px; padding:8px 10px;}
+    .hiw-editor-panel-wide{width:150px;}
+    .hiw-editor-panel-multi{width:120px;}
+    /* the node badges (circle + icon, not the label) are sized down as
+       the new desktop baseline below - this restores them to their
+       original size specifically on mobile, where the smaller badges
+       weren't the goal */
+    .hiw-node-badge{
+      transform:scale(1.22);
+    }
+    .net-node-label.hiw-node-label{
+      font-size:20px; /* keep the larger size on mobile - this reduction is desktop-only */
+    }
+    /* the whole map is scaled up ~50% specifically on mobile, so nodes,
+       labels and captions sit further apart from each other rather than
+       feeling cramped on a narrow screen - applied to .hiw-stage itself
+       (not just the SVG) so the HTML overlay panels/captions, which are
+       positioned as percentages of .hiw-stage, scale and stay aligned
+       with their nodes rather than drifting out of place. .hiw-sticky's
+       overflow:hidden safely clips anything that spills past the
+       visible area.
+    */
+    .hiw-stage{
+      transform:scale(1.3);
+      transform-origin:center center;
+    }
+    /* the 1.5x stage scale above amplifies EVERYTHING inside it,
+       including text that doesn't need to be that much bigger - nodes
+       benefit from being larger and easier to tap, but dense info text
+       in the small status boxes and the closing message just becomes
+       oversized. These counter-scale back down so the diagram spreads
+       out more while the text stays readable at a normal size. */
+    .hiw-beat-title{
+      font-size:0.8rem;
+    }
+    .hiw-beat-text{
+      font-size:0.62rem;
+      max-width:280px;
+    }
+    .hiw-editor-panel-label{
+      font-size:0.44rem;
+    }
+    .hiw-editor-row-label{
+      font-size:0.4rem;
+    }
+    .hiw-editor-row-pct{
+      font-size:0.38rem;
+    }
+    .hiw-editor-panel-status{
+      font-size:0.46rem;
+    }
+    .hiw-node-caption{
+      font-size:0.48rem;
+    }
+  }
+
+  /* ---------- SHOOT STATS ---------- */
+  .stats-panel{
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    border:1px solid var(--line);
+    border-radius:20px;
+    box-shadow:0 40px 100px -30px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.04);
+    padding:32px 36px 36px;
+    max-width:1040px;
+    margin:0 auto;
+  }
+  .stats-panel-header{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:28px;
+    padding-bottom:20px;
+    border-bottom:1px solid var(--line);
+  }
+  .stats-panel-title{
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+  }
+  .stats-shoot-name{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:1.2rem;
+    font-weight:600;
+    color:var(--text);
+  }
+  .stats-shoot-photographer{
+    font-size:0.82rem;
+    color:var(--text-mute);
+  }
+  .stats-overall-badge{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.72rem;
+    padding:5px 12px;
+    border-radius:100px;
+    background:rgba(255,180,60,0.12);
+    color:#ffb43c;
+    border:1px solid rgba(255,180,60,0.3);
+    height:fit-content;
+  }
+
+  .stats-block-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.68rem;
+    color:var(--text-mute);
+    letter-spacing:0.03em;
+    margin-bottom:6px;
+  }
+  .stats-block-sub{
+    font-size:0.74rem;
+    color:var(--text-mute);
+    margin-top:3px;
+  }
+
+  .stats-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:32px;
+    align-items:flex-end;
+    margin-bottom:36px;
+    padding-bottom:28px;
+    border-bottom:1px solid var(--line);
+  }
+  .stats-block{
+    min-width:130px;
+  }
+  .stats-block-value{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:1.1rem;
+    font-weight:600;
+    color:var(--text);
+  }
+  .stats-metric{
+    text-align:center;
+  }
+  .stats-metric-num{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:1.5rem;
+    font-weight:700;
+    background:linear-gradient(100deg, var(--cyan), var(--blue));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .stats-metric-label{
+    font-size:0.72rem;
+    color:var(--text-mute);
+    margin-top:4px;
+    max-width:110px;
+  }
+  .stats-metric-overall{
+    padding-left:28px;
+    border-left:1px solid var(--line);
+  }
+  .stats-metric-overall .stats-metric-num{
+    background:linear-gradient(100deg, #ffb43c, #ff8a3c);
+    -webkit-background-clip:text;
+    background-clip:text;
+  }
+
+  .stats-graphs{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:32px;
+    margin-bottom:36px;
+    padding-bottom:28px;
+    border-bottom:1px solid var(--line);
+  }
+  .stats-graph-svg{
+    width:100%;
+    height:auto;
+    display:block;
+    overflow:visible;
+  }
+  .stats-grid-line{
+    stroke:var(--line);
+    stroke-width:0.75;
+    stroke-dasharray:3,3;
+  }
+  .stats-grid-line-solid{
+    stroke-dasharray:none;
+  }
+  .stats-graph-point{
+    fill:var(--panel);
+    stroke-width:1.5;
+  }
+  .stats-graph-point-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:8px;
+    fill:var(--text-mute);
+    text-anchor:middle;
+  }
+  .stats-graph-time-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:8px;
+    fill:var(--text-mute);
+    text-anchor:middle;
+  }
+
+  .stats-footer-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:32px;
+    margin-bottom:32px;
+  }
+  .stats-footer-block{
+    min-width:140px;
+  }
+  .stats-footer-value{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:1rem;
+    font-weight:600;
+    color:var(--text);
+  }
+  .stats-footer-highlight .stats-block-label{color:#3fd48a;}
+  .stats-footer-value-highlight{
+    color:#3fd48a;
+  }
+
+  .stats-turnaround-bar{
+    display:flex;
+    gap:2px;
+    height:26px;
+    border-radius:100px;
+    overflow:hidden;
+    background:var(--bg);
+    margin:8px 0 10px;
+  }
+  .stats-turnaround-segment{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:0%;
+    transition:width 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .stats-turnaround-segment span{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.62rem;
+    font-weight:600;
+    color:#fff;
+    padding:0 6px;
+    white-space:nowrap;
+    overflow:hidden;
+  }
+  .stats-turnaround-edit{background:var(--indigo-bright);}
+  .stats-turnaround-send{background:#3fd48a;}
+  .stats-turnaround-legend{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    font-size:0.76rem;
+    color:var(--text-dim);
+  }
+  .stats-legend-dot{
+    display:inline-block;
+    width:8px;height:8px;
+    border-radius:2px;
+    margin-right:6px;
+  }
+  .stats-legend-dot-edit{background:var(--indigo-bright);}
+  .stats-legend-dot-send{background:#3fd48a;}
+
+  @media (max-width:760px){
+    .stats-panel{padding:24px 20px 28px;}
+    .stats-metric-overall{padding-left:0; border-left:none; width:100%; text-align:left;}
+  }
+
+  /* ---------- SPEED COMPARISON ---------- */
+  .compare-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+  }
+  .compare-panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:32px 30px;
+  }
+  .compare-panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:28px;
+  }
+  .compare-tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.76rem;
+    padding:5px 12px;
+    border-radius:100px;
+    font-weight:600;
+  }
+  .compare-tag.good{
+    color:var(--cyan);
+    background:rgba(52,193,201,0.1);
+    border:1px solid rgba(52,193,201,0.3);
+  }
+  .compare-tag.slow{
+    color:#B8875F;
+    background:rgba(184,135,95,0.1);
+    border:1px solid rgba(184,135,95,0.3);
+  }
+  .compare-time{
+    font-size:0.85rem;
+    color:var(--text-dim);
+  }
+
+  .cmp-row{margin-bottom:22px;}
+  .cmp-label{
+    display:flex;
+    justify-content:space-between;
+    font-size:0.86rem;
+    color:var(--text-dim);
+    margin-bottom:8px;
+  }
+  .cmp-pct{color:var(--text);}
+  .cmp-big-check{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-size:1.4rem;
+    font-weight:700;
+    color:#3fd48a;
+    margin-top:14px;
+    opacity:0;
+    transform:translateY(-6px) scale(0.9);
+    transition:opacity .4s ease, transform .4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events:none;
+  }
+  .cmp-big-check.show{
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+  .cmp-big-check .check-icon{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:36px; height:36px;
+    border-radius:50%;
+    background:rgba(63,212,138,0.15);
+    border:2px solid #3fd48a;
+    flex-shrink:0;
+  }
+  .cmp-big-check .check-icon svg{
+    width:18px; height:18px;
+    overflow:visible;
+  }
+  .cmp-big-check .check-icon path{
+    fill:none;
+    stroke:#3fd48a;
+    stroke-width:3;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    stroke-dasharray:20;
+    stroke-dashoffset:20;
+    transition:stroke-dashoffset .4s ease .25s;
+  }
+  .cmp-big-check.show .check-icon path{
+    stroke-dashoffset:0;
+  }
+  .cmp-savings{
+    font-size:1.4rem;
+    font-weight:700;
+    color:#3fd48a;
+    margin-top:10px;
+    opacity:0;
+    transform:translateY(-6px) scale(0.9);
+    transition:opacity .4s ease .15s, transform .4s cubic-bezier(0.34, 1.56, 0.64, 1) .15s;
+    pointer-events:none;
+  }
+  .cmp-savings.show{
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+  .cmp-track{
+    height:8px;
+    border-radius:100px;
+    background:var(--line);
+    overflow:hidden;
+  }
+  .cmp-fill{
+    height:100%;
+    border-radius:100px;
+    width:0%;
+    transition:width .05s linear;
+  }
+  .cmp-fill-cyan{background:linear-gradient(90deg, var(--cyan), #7fd8de); box-shadow:0 0 8px rgba(52,193,201,0.4);}
+  .cmp-fill-indigo{background:linear-gradient(90deg, var(--blue), var(--indigo-bright)); box-shadow:0 0 8px rgba(91,63,214,0.35);}
+  .cmp-fill-mint{background:linear-gradient(90deg, #3fd48a, #34C1C9); box-shadow:0 0 8px rgba(63,212,138,0.35);}
+  .cmp-fill-slow{background:linear-gradient(90deg, #8a6a4a, #B8875F);}
+  .cmp-fill-idle{background:var(--line);}
+  .cmp-fill-idle.ready{background:linear-gradient(90deg, #8a6a4a, #B8875F);}
+
+  .cmp-checks{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:12px;
+    padding-top:20px;
+    border-top:1px solid var(--line);
+  }
+  .cmp-check{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.76rem;
+    color:var(--text-mute);
+    transition:color .3s;
+  }
+  .cmp-check .check-dot{
+    width:7px;height:7px;
+    border-radius:50%;
+    background:var(--line);
+    transition:background .3s, box-shadow .3s;
+    flex-shrink:0;
+  }
+  .cmp-check.active{color:var(--text-dim);}
+  .cmp-check.active .check-dot{
+    background:var(--cyan);
+    box-shadow:0 0 6px var(--cyan);
+  }
+  .cmp-check.done{color:var(--text-dim);}
+  .cmp-check.done .check-dot{
+    background:var(--blue);
+    box-shadow:none;
+  }
+
+  .cmp-footnote{
+    margin-top:22px;
+    font-size:0.82rem;
+    color:var(--text-mute);
+    line-height:1.5;
+  }
+  .cmp-footnote.slow-footnote{color:#B8875F; opacity:0.85;}
+
+  @media (max-width:820px){
+    .compare-grid{grid-template-columns:1fr;}
+  }
+
+  /* ---------- FEATURES ---------- */
+  .section{
+    position:relative;
+    z-index:1;
+    padding:140px 0;
+  }
+  .section-head{
+    max-width:640px;
+    margin:0 0 64px;
+  }
+  .section-head .kicker{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.78rem;
+    color:var(--cyan);
+    margin-bottom:14px;
+  }
+  .section-head h2{
+    font-size:clamp(1.8rem,3.6vw,2.6rem);
+    font-weight:600;
+    margin-bottom:16px;
+  }
+  .section-head p{
+    color:var(--text-dim);
+    font-size:1.05rem;
+    line-height:1.65;
+  }
+
+  .feature-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .feature-card{
+    background:var(--panel);
+    padding:36px 32px;
+    transition:background .25s;
+  }
+  .feature-card:hover{background:var(--panel-2);}
+  .feature-card .ficon{
+    width:38px;height:38px;
+    border-radius:9px;
+    background:rgba(52,193,201,0.1);
+    border:1px solid rgba(52,193,201,0.25);
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:20px;
+    font-size:1.1rem;
+  }
+  .feature-card h3{
+    font-size:1.08rem;
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  .feature-card p{
+    color:var(--text-dim);
+    font-size:0.92rem;
+    line-height:1.6;
+  }
+
+  /* connection resume demo, inside the "recovers from interruptions" card */
+  .conn-demo{
+    margin-top:20px;
+    padding-top:18px;
+    border-top:1px solid var(--line);
+  }
+  .conn-demo-status{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .conn-dot{
+    width:8px;height:8px;
+    border-radius:50%;
+    background:#3fd48a;
+    box-shadow:0 0 7px rgba(63,212,138,0.7);
+    transition:background .3s, box-shadow .3s;
+    flex-shrink:0;
+  }
+  .conn-dot.offline{
+    background:#e05a5a;
+    box-shadow:0 0 7px rgba(224,90,90,0.5);
+    animation:connBlink 1s ease-in-out infinite;
+  }
+  @keyframes connBlink{
+    0%,100%{opacity:1;}
+    50%{opacity:0.4;}
+  }
+  .conn-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.74rem;
+    color:var(--text-dim);
+  }
+  .conn-demo-track{
+    height:6px;
+    border-radius:100px;
+    background:var(--line);
+    overflow:hidden;
+    position:relative;
+  }
+  .conn-demo-fill{
+    height:100%;
+    border-radius:100px;
+    width:0%;
+    background:linear-gradient(90deg, var(--cyan), var(--blue));
+    transition:width .05s linear, opacity .3s;
+  }
+  .conn-demo-fill.stalled{
+    opacity:0.5;
+  }
+  .conn-demo-pct{
+    margin-top:7px;
+    font-size:0.7rem;
+    color:var(--text-mute);
+  }
+
+  /* shared wrapper for all feature-card mini demos */
+  .mini-demo{
+    margin-top:20px;
+    padding-top:18px;
+    border-top:1px solid var(--line);
+  }
+
+  /* card 1: low-res sent -> notification */
+  .notify-demo-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:8px;
+  }
+  .notify-demo-file{
+    font-size:0.72rem;
+    color:var(--text-dim);
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:4px 9px;
+    transition:opacity .3s, transform .3s;
+  }
+  .notify-demo-arrow{
+    color:var(--text-mute);
+    font-size:0.8rem;
+    transition:opacity .3s;
+  }
+  .notify-demo-badge{
+    position:relative;
+    width:26px; height:26px;
+    border-radius:50%;
+    background:var(--panel-2);
+    border:1.5px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.85rem;
+    transition:border-color .3s, background .3s;
+  }
+  .notify-demo-badge.active{
+    border-color:var(--cyan);
+    background:rgba(52,193,201,0.12);
+  }
+  .notify-demo-ping{
+    position:absolute;
+    inset:-1.5px;
+    border-radius:50%;
+    border:1.5px solid var(--cyan);
+    opacity:0;
+    transform:scale(1);
+  }
+  .notify-demo-ping.ping{
+    animation:notifyPing 0.7s ease-out;
+  }
+  @keyframes notifyPing{
+    0%{opacity:0.9; transform:scale(1);}
+    100%{opacity:0; transform:scale(1.8);}
+  }
+  .notify-demo-label{
+    font-size:0.7rem;
+    color:var(--text-mute);
+  }
+
+  /* card 3: file verification checklist */
+  .verify-demo-list{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .verify-demo-item{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:0.74rem;
+    color:var(--text-mute);
+    font-family:'JetBrains Mono',monospace;
+    opacity:0.35;
+    transition:opacity .3s, color .3s;
+  }
+  .verify-demo-item.checked{
+    opacity:1;
+    color:var(--text-dim);
+  }
+  .verify-demo-check{
+    width:14px; height:14px;
+    border-radius:50%;
+    border:1.5px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.6rem;
+    flex-shrink:0;
+    transition:border-color .3s, background .3s;
+  }
+  .verify-demo-item.checked .verify-demo-check{
+    border-color:#3fd48a;
+    background:rgba(63,212,138,0.15);
+    color:#3fd48a;
+  }
+
+  /* card 5: notification channels - message icon pops up, then a
+     "received" checkmark badge follows shortly after */
+  .channel-demo-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:0.72rem;
+    color:var(--text-mute);
+    margin-bottom:10px;
+  }
+  .channel-demo-row:last-child{margin-bottom:0;}
+  .channel-name{
+    width:66px;
+    flex-shrink:0;
+    transition:color .3s;
+  }
+  .channel-demo-row.pinging .channel-name{color:var(--cyan);}
+  .channel-demo-msg{
+    flex:1;
+    color:var(--text-mute);
+    font-size:0.68rem;
+    opacity:0;
+    transition:opacity .3s;
+  }
+  .channel-demo-row.pinging .channel-demo-msg{
+    opacity:1;
+    color:var(--cyan);
+  }
+  .channel-icon-stack{
+    position:relative;
+    width:24px; height:24px;
+    flex-shrink:0;
+  }
+  .channel-msg-icon{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:0.95rem;
+    opacity:0;
+    transform:scale(0.4) translateY(4px);
+    transition:opacity .25s ease, transform .25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .channel-demo-row.pinging .channel-msg-icon{
+    opacity:1;
+    transform:scale(1) translateY(0);
+  }
+  .channel-received-badge{
+    position:absolute;
+    bottom:-3px; right:-3px;
+    width:13px; height:13px;
+    border-radius:50%;
+    background:#3fd48a;
+    color:#04170e;
+    font-size:0.55rem;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    transform:scale(0.3);
+    transition:opacity .2s ease, transform .2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .channel-demo-row.received .channel-received-badge{
+    opacity:1;
+    transform:scale(1);
+  }
+
+  /* card 6: live dashboard stat counters */
+  .dash-demo-stat{
+    display:inline-block;
+    margin-right:28px;
+  }
+  .dash-demo-num{
+    display:block;
+    font-size:1.3rem;
+    font-weight:600;
+    color:var(--cyan);
+  }
+  .dash-demo-caption{
+    font-size:0.68rem;
+    color:var(--text-mute);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .conn-dot.offline{animation:none;}
+  }
+  @media (max-width:900px){
+    .feature-grid{grid-template-columns:1fr;}
+  }
+
+  /* ---------- FORMATS ---------- */
+  .formats-panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:48px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:48px;
+  }
+  .format-col .fc-title{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.78rem;
+    color:var(--cyan);
+    margin-bottom:18px;
+    letter-spacing:0.03em;
+  }
+  .format-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .format-tags span{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.76rem;
+    color:var(--text-dim);
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    padding:6px 11px;
+    border-radius:6px;
+  }
+  @media (max-width:760px){
+    .formats-panel{grid-template-columns:1fr;padding:32px 24px;}
+  }
+
+  /* ---------- WHO ---------- */
+  .who-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:20px;
+  }
+  .who-card{
+    padding:28px 22px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:var(--panel);
+  }
+  .who-card .wn{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.72rem;
+    color:var(--text-mute);
+    margin-bottom:14px;
+  }
+  .who-card h3{
+    font-size:1rem;
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  .who-card p{
+    font-size:0.88rem;
+    color:var(--text-dim);
+    line-height:1.55;
+  }
+  @media (max-width:900px){
+    .who-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width:560px){
+    .who-grid{grid-template-columns:1fr;}
+  }
+
+  /* ---------- CTA ---------- */
+  .cta-section{
+    position:relative;
+    z-index:1;
+    padding:120px 0 160px;
+    text-align:center;
+  }
+  .cta-panel{
+    max-width:760px;
+    margin:0 auto;
+    padding:64px 40px;
+    border-radius:24px;
+    background:linear-gradient(160deg, rgba(52,193,201,0.08), rgba(54,29,112,0.15));
+    border:1px solid rgba(52,193,201,0.2);
+    position:relative;
+    overflow:hidden;
+  }
+  .cta-panel::before{
+    content:'';
+    position:absolute;
+    width:400px;height:400px;
+    background:radial-gradient(circle, rgba(52,193,201,0.15), transparent 70%);
+    top:-150px;right:-150px;
+  }
+  .cta-panel h2{
+    font-size:clamp(1.6rem,3.4vw,2.3rem);
+    font-weight:600;
+    margin-bottom:16px;
+    position:relative;
+  }
+  .cta-panel p{
+    color:var(--text-dim);
+    margin-bottom:32px;
+    position:relative;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    position:relative;
+    z-index:1;
+    border-top:1px solid var(--line);
+    padding:40px 0;
+  }
+  footer .fwrap{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  footer .fbrand{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    color:var(--text-dim);
+    font-size:0.88rem;
+  }
+  footer .fbrand img{height:18px;}
+  footer .flinks{
+    display:flex;
+    gap:28px;
+    font-size:0.85rem;
+    color:var(--text-mute);
+  }
+  footer .flinks a:hover{color:var(--cyan);}
+
+  .reveal{
+    opacity:0;
+    transform:translateY(24px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .reveal.in{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    /* previously forced transition-duration:0.01ms on EVERYTHING via
+       !important - that's overly blunt and was silently collapsing
+       legitimate content-reveal animations (the shoot-stats graph
+       draw-in, the desktop app's progress bars) down to imperceptible
+       instants, making them LOOK broken/instant rather than actually
+       respecting motion preferences. Scroll-behavior is still forced to
+       auto (smooth-scrolling is exactly the kind of thing this
+       preference exists to disable), but transitions/animations are no
+       longer blanket-killed site-wide - individual components that
+       genuinely need to skip motion for accessibility already check
+       prefers-reduced-motion themselves via matchMedia in JS. */
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <div class="nav-brand">
+        <img src="logo.png" alt="Shootflow logo">
+        Shootflow
+      </div>
+      <div class="nav-links">
+        <a href="#how-it-works">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#formats">Formats</a>
+        <a href="#who">Who it's for</a>
+      </div>
+      <a href="#cta" class="nav-cta">Get early access</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <h1 data-editable="hero.heading" data-editable-html="true"><span class="grad">Streamline</span> the transfer of photo shoots from photographer &gt; studio &gt; client</h1>
+    <p data-editable="hero.subheading">Shootflow streamlines photo and video delivery from the photographer &gt; editor &gt; client - copies, converts, compresses, uploads and notifies your editors, automatically, in the background, while you're still on site.</p>
+    <p class="tagline" data-editable="hero.tagline">The photographer delivers photos to the editor in minutes - before they've even left the venue.</p>
+    <div class="hero-ctas">
+      <a href="#cta" class="btn-primary" data-editable="hero.cta_primary">Get early access</a>
+      <a href="#how-it-works" class="btn-ghost" data-editable="hero.cta_secondary">See how it works</a>
+    </div>
+
+    <div class="stat-strip" id="stat-strip">
+      <div class="stat-card">
+        <div class="stat-visual" id="stat-visual-transfer">
+          <div class="speed-bar-row">
+            <span class="speed-bar-label mono">Without</span>
+            <div class="speed-bar-track"><div class="speed-bar-fill speed-bar-slow" id="transfer-bar-trad"></div></div>
+            <span class="speed-bar-time mono" id="transfer-time-trad">7h</span>
+          </div>
+          <div class="speed-bar-row">
+            <span class="speed-bar-label mono">Shootflow</span>
+            <div class="speed-bar-track"><div class="speed-bar-fill speed-bar-fast" id="transfer-bar-sf"></div></div>
+            <span class="speed-bar-time mono" id="transfer-time-sf">2.5h</span>
+          </div>
+        </div>
+        <div class="stat-num stat-num-text">An average shoot</div>
+        <div class="stat-label">1500 raw files transferred in 2.5 hours compared with 7 hours without Shootflow</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-visual" id="stat-visual-editstart">
+          <div class="speed-bar-row">
+            <span class="speed-bar-label mono">Without</span>
+            <div class="speed-bar-track"><div class="speed-bar-fill speed-bar-slow" id="editstart-bar-trad"></div></div>
+            <span class="speed-bar-time mono" id="editstart-time-trad">7h</span>
+          </div>
+          <div class="speed-bar-row">
+            <span class="speed-bar-label mono">Shootflow</span>
+            <div class="speed-bar-track"><div class="speed-bar-fill speed-bar-fast" id="editstart-bar-sf"></div></div>
+            <span class="speed-bar-time mono" id="editstart-time-sf">20m</span>
+          </div>
+        </div>
+        <div class="stat-num stat-num-text">Editor starts in 20 minutes</div>
+        <div class="stat-label">vs waiting 7 hours for the full shoot to finish</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-visual" id="stat-visual-speed">
+          <div class="speed-bar-row">
+            <span class="speed-bar-label mono">Traditional</span>
+            <div class="speed-bar-track"><div class="speed-bar-fill speed-bar-slow" id="speed-bar-trad"></div></div>
+          </div>
+          <div class="speed-bar-row">
+            <span class="speed-bar-label mono">Shootflow</span>
+            <div class="speed-bar-track"><div class="speed-bar-fill speed-bar-fast" id="speed-bar-sf"></div></div>
+          </div>
+        </div>
+        <div class="stat-num" id="stat-num-speed">0%</div>
+        <div class="stat-label">faster full-shoot uploads</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-visual stat-visual-shrink">
+          <div class="shrink-box shrink-box-before" id="shrink-before">
+            <span class="shrink-box-label mono">Original</span>
+          </div>
+          <span class="shrink-arrow">→</span>
+          <div class="shrink-box shrink-box-after" id="shrink-after">
+            <span class="shrink-box-label mono" id="shrink-after-label">30%</span>
+          </div>
+        </div>
+        <div class="stat-num" id="stat-num-shrink">0%</div>
+        <div class="stat-label">smaller file sizes on upload</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-visual stat-visual-clock">
+          <svg viewBox="0 0 100 100" class="clock-svg">
+            <circle cx="50" cy="50" r="42" class="clock-track"/>
+            <circle cx="50" cy="50" r="42" class="clock-fill" id="clock-fill"/>
+          </svg>
+          <div class="clock-center mono" id="clock-center">15:00</div>
+        </div>
+        <div class="stat-num stat-num-text">Less than 15 mins</div>
+        <div class="stat-label">until editors can start work</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SPEED COMPARISON: shootflow vs traditional -->
+<section class="section" id="speed-compare">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker" data-editable="speedcompare.kicker">// faster and easier than manually uploading the full shoot</div>
+      <h2 data-editable="speedcompare.heading">While you'd still be uploading manually, the edit is already finished and the photos are delivered to the client.</h2>
+      <p data-editable="speedcompare.subheading">Editing progress and the full-resolution transfer are designed to land at the same moment - the editor never waits on files, and files never sit waiting on the editor.</p>
+    </div>
+
+    <div class="compare-grid">
+
+      <!-- Traditional panel -->
+      <div class="compare-panel reveal">
+        <div class="compare-panel-head">
+          <span class="compare-tag slow">Traditional upload</span>
+          <span class="compare-time mono" id="trad-elapsed">0:00</span>
+        </div>
+
+        <div class="cmp-row">
+          <div class="cmp-label"><span>Manually uploading full shoot</span><span class="cmp-pct mono" id="trad-upload-pct">0%</span></div>
+          <div class="cmp-track"><div class="cmp-fill cmp-fill-slow" id="trad-upload-fill"></div></div>
+        </div>
+
+        <div class="cmp-row">
+          <div class="cmp-label"><span>Editor - waiting on files</span><span class="cmp-pct mono" id="trad-wait-pct">Idle</span></div>
+          <div class="cmp-track"><div class="cmp-fill cmp-fill-idle" id="trad-wait-fill"></div></div>
+        </div>
+
+        <div class="cmp-footnote slow-footnote" id="trad-footnote">Editor can't start until the full shoot has finished uploading.</div>
+      </div>
+
+      <!-- Shootflow panel -->
+      <div class="compare-panel reveal">
+        <div class="compare-panel-head">
+          <span class="compare-tag good">Shootflow</span>
+          <span class="compare-time mono" id="sf-elapsed">0:00</span>
+        </div>
+
+        <div class="cmp-row">
+          <div class="cmp-label"><span>Low res proxy raw files uploading</span><span class="cmp-pct mono" id="cmp-lo-pct">0%</span></div>
+          <div class="cmp-track"><div class="cmp-fill cmp-fill-cyan" id="cmp-lo-fill"></div></div>
+          <div class="cmp-big-check" id="check-lo-ready"><span class="check-icon"><svg viewBox="0 0 20 20"><path d="M4 10.5 L8 15 L16 5"/></svg></span> Editor can start</div>
+        </div>
+
+        <div class="cmp-row">
+          <div class="cmp-label"><span>Editor - photo culling &amp; editing</span><span class="cmp-pct mono" id="cmp-edit-pct">0%</span></div>
+          <div class="cmp-track"><div class="cmp-fill cmp-fill-mint" id="cmp-edit-fill"></div></div>
+        </div>
+
+        <div class="cmp-row">
+          <div class="cmp-label"><span>Full-res compressed raw photos uploading</span><span class="cmp-pct mono" id="cmp-hi-pct">0%</span></div>
+          <div class="cmp-track"><div class="cmp-fill cmp-fill-indigo" id="cmp-hi-fill"></div></div>
+        </div>
+
+        <div class="cmp-row">
+          <div class="cmp-label"><span>Editor applies edits to high-res files</span><span class="cmp-pct mono" id="cmp-applyedits-pct">0%</span></div>
+          <div class="cmp-track"><div class="cmp-fill cmp-fill-mint" id="cmp-applyedits-fill"></div></div>
+        </div>
+
+        <div class="cmp-row">
+          <div class="cmp-big-check" id="check-edit-done"><span class="check-icon"><svg viewBox="0 0 20 20"><path d="M4 10.5 L8 15 L16 5"/></svg></span> Sent to client</div>
+          <div class="cmp-savings" id="cmp-savings">An average of 5 hours saved per shoot uploaded using Shootflow</div>
+        </div>
+
+        <div class="cmp-checks">
+          <div class="cmp-check" id="check-verify">
+            <span class="check-dot"></span><span class="check-text">Verifying uploaded files</span>
+          </div>
+          <div class="cmp-check" id="check-retry">
+            <span class="check-dot"></span><span class="check-text" id="check-retry-text">Retry queue - 0 failed</span>
+          </div>
+          <div class="cmp-check" id="check-notify">
+            <span class="check-dot"></span><span class="check-text">Notifying editor &amp; studio owner</span>
+          </div>
+        </div>
+
+        <div class="cmp-footnote" id="cmp-footnote">Editor finishes right as full-res lands - no dead time on either side.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="hiw-section" id="how-it-works">
+  <div class="hiw-sticky">
+
+    <div class="hiw-stage">
+      <svg id="hiw-svg" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <radialGradient id="hiwGlowStudio" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#34C1C9" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#34C1C9" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="hiwGlowEditor" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#5B3FD6" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="#5B3FD6" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="hiwGlowPhoto" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#5B3FD6" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="#5B3FD6" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="hiwGlowClient" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#3fd48a" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#3fd48a" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="hiwSoftGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+
+        <g id="hiw-connection-lines"></g>
+        <g id="hiw-pulse-layer"></g>
+        <g id="hiw-editor-ui"></g>
+        <g id="hiw-client-separator"></g>
+        <g id="hiw-client-node"></g>
+        <g id="hiw-studio-node"></g>
+        <g id="hiw-editor-nodes"></g>
+        <g id="hiw-photo-nodes"></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS SUMMARY - appears in normal flow right after the pinned
+     section above releases, so the finished map stays visible while
+     scrolling through the how-it-works section, then this follows on
+     immediately underneath rather than overlaying on top of it -->
+<!-- HUB & SPOKE NETWORK -->
+<section class="network-section" id="network">
+  <div class="wrap">
+    <div class="section-head reveal" style="text-align:center; margin-left:auto; margin-right:auto;">
+      <div class="kicker" style="justify-content:center; display:flex;" data-editable="network.kicker">// one network, every shoot</div>
+      <h2 data-editable="network.heading">Photographers can upload to any studio - and studios can add any photographers</h2>
+      <p style="margin-left:auto; margin-right:auto;" data-editable="network.subheading">Photographers aren't locked to a single studio - Shootflow sends each shoot to whichever studio they're shooting for on the day</p>
+    </div>
+
+    <div class="network-stage reveal">
+      <svg id="network-svg" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <radialGradient id="nodeGlowStudio" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#34C1C9" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#34C1C9" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="nodeGlowPhoto" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#5B3FD6" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="#5B3FD6" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- connection lines (drawn first, under everything) -->
+        <g id="connection-lines" stroke-linecap="round"></g>
+
+        <!-- pulsing light particles travelling along connections -->
+        <g id="pulse-layer"></g>
+
+        <!-- studio hub nodes -->
+        <g id="studio-nodes"></g>
+
+        <!-- photographer nodes -->
+        <g id="photographer-nodes"></g>
+      </svg>
+    </div>
+
+    <div class="network-legend reveal">
+      <div class="legend-item"><span class="legend-dot dot-studio"></span> Studio</div>
+      <div class="legend-item"><span class="legend-dot dot-photo"></span> Photographer</div>
+      <div class="legend-item"><span class="legend-dot dot-pulse"></span> Shoot in transit</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Shootflow real-app demo section ================= -->
+<style>
+  .sfdemo-section{ position:relative; z-index:1; padding:40px 0 60px; }
+  .sfdemo-heading{ text-align:center; max-width:640px; margin:0 auto 48px; padding:0 24px; }
+  .sfdemo-kicker{ font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--text-mute); letter-spacing:0.08em; margin-bottom:12px; }
+  .sfdemo-heading h2{ font-size:clamp(1.6rem,3.4vw,2.3rem); font-weight:600; margin-bottom:12px; }
+  .sfdemo-heading p{ font-size:1rem; color:var(--text-dim); line-height:1.6; }
+
+  .sfdemo-window{
+    width:min(980px, 94vw);
+    margin:0 auto;
+    background:#1A202C; /* chakra gray.800 - app body bg */
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 50px 120px -30px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.06);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; /* chakra default stack - a recreation of a native app, not the marketing site's type */
+  }
+  .sfdemo-titlebar{
+    display:flex; align-items:center; justify-content:center; position:relative;
+    height:38px; background:#232A38; border-bottom:1px solid #2D3748;
+  }
+  .sfdemo-dots{ position:absolute; left:14px; display:flex; gap:8px; }
+  .sfdemo-dots span{ width:12px; height:12px; border-radius:50%; background:#4A5568; }
+  .sfdemo-titletext{ font-size:0.8rem; color:#A0AEC0; font-weight:500; }
+
+  .sfdemo-body{ display:flex; align-items:stretch; min-height:560px; }
+
+  .sfdemo-sidebar{ width:250px; flex-shrink:0; background:#1A202C; border-right:1px solid #2D3748; padding:16px; display:flex; flex-direction:column; }
+  .sfdemo-sidebar-head{ font-weight:700; font-size:1.05rem; color:#F7FAFC; margin-bottom:16px; }
+  .sfdemo-cards{ display:flex; flex-direction:column; gap:8px; flex:1; }
+  .sfdemo-card{ padding:12px; border-radius:6px; border:1px solid #4A5568; background:#2D3748; transition:background .3s, border-color .3s; }
+  .sfdemo-card.is-active{ background:#1D4044; border-color:#4FD1C5; }
+  .sfdemo-card-studio{ font-size:0.68rem; color:#A0AEC0; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sfdemo-card-company{ font-weight:700; font-size:0.86rem; color:#F7FAFC; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sfdemo-card-shoot{ font-size:0.76rem; color:#A0AEC0; margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sfdemo-badge{ display:inline-block; font-size:0.68rem; font-weight:700; padding:2px 8px; border-radius:5px; }
+  .badge-blue{ background:rgba(66,153,225,0.16); color:#90CDF4; }
+  .badge-teal{ background:rgba(56,178,172,0.16); color:#81E6D9; }
+  .badge-purple{ background:rgba(159,122,234,0.16); color:#D6BCFA; }
+  .badge-green{ background:rgba(72,187,120,0.16); color:#9AE6B4; }
+  .badge-orange{ background:rgba(237,137,54,0.16); color:#FBD38D; }
+  .badge-yellow{ background:rgba(236,201,75,0.16); color:#FAF089; }
+  .badge-gray{ background:rgba(160,174,192,0.16); color:#CBD5E0; }
+  .badge-red{ background:rgba(245,101,101,0.16); color:#FEB2B2; }
+
+  .sfdemo-newupload{ margin-top:16px; width:100%; padding:8px; border-radius:6px; font-size:0.84rem; font-weight:600; background:transparent; border:1px solid #38B2AC; color:#4FD1C5; cursor:default; }
+  .sfdemo-bottomrow{ display:flex; gap:8px; margin-top:12px; }
+  .sfdemo-studiobtn{ flex:1; padding:10px; border-radius:6px; border:none; background:#319795; color:#fff; font-weight:600; font-size:0.84rem; cursor:default; }
+  .sfdemo-gearbtn{ width:38px; border-radius:6px; border:none; background:transparent; color:#A0AEC0; cursor:default; display:flex; align-items:center; justify-content:center; }
+
+  .sfdemo-main{ flex:1; min-width:0; padding:20px; overflow:hidden; }
+  .sfdemo-panel{ background:#2D3748; border:1px solid #4A5568; border-radius:8px; padding:22px; height:100%; }
+  .sfdemo-panel-title{ font-weight:700; font-size:1.05rem; color:#F7FAFC; }
+  .sfdemo-panel-sub{ font-size:0.82rem; color:#A0AEC0; margin-bottom:14px; }
+  .sfdemo-divider{ height:1px; background:#4A5568; margin-bottom:16px; }
+
+  .sfdemo-kicker-row{ font-size:0.68rem; color:#A0AEC0; text-transform:uppercase; letter-spacing:0.06em; margin:14px 0 2px; }
+  .sfdemo-section-label{ font-weight:700; font-size:0.86rem; color:#E2E8F0; margin-bottom:8px; }
+
+  .sfdemo-check{ display:flex; align-items:flex-start; gap:9px; font-size:0.86rem; color:#E2E8F0; margin-bottom:6px; line-height:1.4; }
+  .sfdemo-check .ico{ flex-shrink:0; width:16px; height:16px; border-radius:4px; margin-top:1px; border:2px solid #FC8181; display:flex; align-items:center; justify-content:center; font-size:11px; color:transparent; transition:all .3s; }
+  .sfdemo-check.is-done .ico{ background:#38A169; border-color:#38A169; color:#fff; }
+  .sfdemo-check.is-pending .ico{ border-color:#FC8181; }
+
+  .sfdemo-bar-track{ height:8px; border-radius:100px; background:#1A202C; overflow:hidden; margin:6px 0 14px; }
+  .sfdemo-bar-fill{ height:100%; width:0%; border-radius:100px; background:#319795; transition:width .2s linear; }
+  .sfdemo-bar-fill.purple{ background:#805AD5; }
+
+  .sfdemo-banner{ margin-top:16px; padding:16px; border-radius:8px; position:relative; overflow:hidden; background:linear-gradient(135deg, rgba(16,185,129,0.15) 0%, rgba(20,184,166,0.10) 100%); border:1px solid #38A169; opacity:0; transform:translateY(6px); transition:opacity .5s ease, transform .5s ease; }
+  .sfdemo-banner.show{ opacity:1; transform:translateY(0); }
+  .sfdemo-banner-confetti{ position:absolute; top:-8px; right:-4px; font-size:2.4rem; opacity:0.15; transform:rotate(12deg); }
+  .sfdemo-banner-title{ font-size:1rem; font-weight:700; color:#9AE6B4; margin-bottom:8px; }
+  .sfdemo-banner-line{ font-size:0.82rem; color:#E2E8F0; margin-bottom:4px; }
+  .sfdemo-banner-saved{ margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.15); font-size:0.88rem; font-weight:600; color:#C6F6D5; }
+
+  .sfdemo-caption{ text-align:center; margin-top:22px; font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--text-mute); }
+
+  @media (max-width:760px){
+    .sfdemo-body{ flex-direction:column; min-height:0; }
+    .sfdemo-sidebar{ width:100%; border-right:none; border-bottom:1px solid #2D3748; }
+    .sfdemo-cards{ flex-direction:row; overflow-x:auto; gap:8px; }
+    .sfdemo-card{ min-width:180px; }
+  }
+</style>
+
+<section class="sfdemo-section" id="sfdemo-app">
+  <div class="sfdemo-heading">
+    <h2>The Desktop App</h2>
+  </div>
+
+  <div class="sfdemo-window">
+    <div class="sfdemo-titlebar">
+      <div class="sfdemo-dots"><span></span><span></span><span></span></div>
+      <div class="sfdemo-titletext">Shootflow</div>
+    </div>
+    <div class="sfdemo-body">
+
+      <aside class="sfdemo-sidebar">
+        <div class="sfdemo-sidebar-head">Uploads</div>
+        <div class="sfdemo-cards">
+          <div class="sfdemo-card is-active">
+            <div class="sfdemo-card-studio">Sending to Fernwood Studio</div>
+            <div class="sfdemo-card-company">Acme Co.</div>
+            <div class="sfdemo-card-shoot">Product Launch Day</div>
+            <span class="sfdemo-badge badge-blue" id="sfdemo-sidebadge">Sending low res</span>
+          </div>
+          <div class="sfdemo-card">
+            <div class="sfdemo-card-studio">Sending to Fernwood Studio</div>
+            <div class="sfdemo-card-company">Harper & Wu</div>
+            <div class="sfdemo-card-shoot">Wedding &mdash; Ceremony</div>
+            <span class="sfdemo-badge badge-green">Complete</span>
+          </div>
+          <div class="sfdemo-card">
+            <div class="sfdemo-card-studio">Sending to Fernwood Studio</div>
+            <div class="sfdemo-card-company">Riverside Co.</div>
+            <div class="sfdemo-card-shoot">Team Offsite</div>
+            <span class="sfdemo-badge badge-orange">Waiting</span>
+          </div>
+        </div>
+        <button class="sfdemo-newupload">+ New Upload</button>
+        <div class="sfdemo-bottomrow">
+          <button class="sfdemo-studiobtn">My Studio</button>
+          <button class="sfdemo-gearbtn">&#9881;</button>
+        </div>
+      </aside>
+
+      <main class="sfdemo-main">
+        <div class="sfdemo-panel">
+          <div class="sfdemo-panel-title">Acme Co. &mdash; Product Launch Day</div>
+          <div class="sfdemo-panel-sub">1540 photos</div>
+          <div class="sfdemo-divider"></div>
+
+          <div class="sfdemo-check is-done"><span class="ico">&#10003;</span><span>Authentication completed</span></div>
+
+          <div class="sfdemo-check is-pending" id="sfdemo-step-copy"><span class="ico">&#10003;</span><span>Files copied: <span class="n">0</span> of 1540 copied</span></div>
+          <div class="sfdemo-bar-track"><div class="sfdemo-bar-fill" id="sfdemo-bar-copy"></div></div>
+
+          <div class="sfdemo-check is-pending" id="sfdemo-step-renamed"><span class="ico">&#10003;</span><span>Files renamed</span></div>
+          <div class="sfdemo-check is-pending" id="sfdemo-step-remove"><span class="ico">&#10003;</span><span>You can now remove the memory card</span></div>
+          <div class="sfdemo-check is-pending" id="sfdemo-step-notify1"><span class="ico">&#10003;</span><span>Editor notified of new shoot</span></div>
+
+          <div class="sfdemo-kicker-row">On-site</div>
+          <div class="sfdemo-section-label">Low res</div>
+          <div class="sfdemo-check is-pending" id="sfdemo-step-lowconv"><span class="ico">&#10003;</span><span>Converting low res versions: <span class="n">0</span> of 1540 converted</span></div>
+          <div class="sfdemo-bar-track"><div class="sfdemo-bar-fill" id="sfdemo-bar-lowconv"></div></div>
+          <div class="sfdemo-check is-pending" id="sfdemo-step-lowup"><span class="ico">&#10003;</span><span>Uploading low res: <span class="n">0</span> of 1540 uploaded</span></div>
+          <div class="sfdemo-bar-track"><div class="sfdemo-bar-fill" id="sfdemo-bar-lowup"></div></div>
+
+          <div class="sfdemo-kicker-row">Can be done off-site</div>
+          <div class="sfdemo-section-label">High res</div>
+          <div class="sfdemo-check is-pending" id="sfdemo-step-highconv"><span class="ico">&#10003;</span><span>Converting high res: <span class="n">0</span> of 1540 converted</span></div>
+          <div class="sfdemo-bar-track"><div class="sfdemo-bar-fill" id="sfdemo-bar-highconv"></div></div>
+          <div class="sfdemo-check is-pending" id="sfdemo-step-highup"><span class="ico">&#10003;</span><span>Uploading high res: <span class="n">0</span> of 1540 uploaded</span></div>
+          <div class="sfdemo-bar-track"><div class="sfdemo-bar-fill" id="sfdemo-bar-highup"></div></div>
+          <div class="sfdemo-check is-pending" id="sfdemo-step-notify2"><span class="ico">&#10003;</span><span>Editor notified high res ready</span></div>
+
+          <div class="sfdemo-check is-pending" id="sfdemo-step-vidcomp"><span class="ico">&#10003;</span><span>Compressing videos: <span class="n">0</span> of 12 compressed</span></div>
+          <div class="sfdemo-bar-track"><div class="sfdemo-bar-fill purple" id="sfdemo-bar-vidcomp"></div></div>
+          <div class="sfdemo-check is-pending" id="sfdemo-step-vidup"><span class="ico">&#10003;</span><span>Uploading videos: <span class="n">0</span> of 12 uploaded</span></div>
+          <div class="sfdemo-bar-track"><div class="sfdemo-bar-fill" id="sfdemo-bar-vidup"></div></div>
+
+          <div class="sfdemo-check is-pending" id="sfdemo-step-verify"><span class="ico">&#10003;</span><span>Files verified in Dropbox</span></div>
+
+          <div class="sfdemo-banner" id="sfdemo-banner">
+            <div class="sfdemo-banner-confetti">&#127881;</div>
+            <div class="sfdemo-banner-title">&#9989; Upload Complete!</div>
+            <div class="sfdemo-banner-line">1540 photos converted and uploaded</div>
+            <div class="sfdemo-banner-line">12 videos uploaded</div>
+            <div class="sfdemo-banner-line">Editor notified and low-res uploading in 2m 10s</div>
+            <div class="sfdemo-banner-saved">&#9201; 7 hours saved by using Shootflow</div>
+          </div>
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <p class="sfdemo-caption">This is what the desktop app looks like.</p>
+</section>
+
+<script>
+(function(){
+  var root = document.getElementById('sfdemo-app');
+  if(!root) return;
+  // observe the actual app window (where the progress bars live), not
+  // the whole section including the heading above it - the section as a
+  // whole is tall enough that "50% of it visible" could trigger well
+  // before the bars themselves are actually on screen
+  var observeTarget = root.querySelector('.sfdemo-window') || root;
+
+  var totalPhotos = 1540, totalVideos = 12;
+  var stages = [
+    { key:'copy',      start:0,     end:5000,  kind:'bar',   count:totalPhotos },
+    { key:'renamed',   start:5000,  end:5000,  kind:'check' },
+    { key:'remove',    start:5300,  end:5300,  kind:'check' },
+    { key:'notify1',   start:5600,  end:5600,  kind:'check' },
+    { key:'lowconv',   start:5900,  end:10900, kind:'bar',   count:totalPhotos },
+    { key:'lowup',     start:10900, end:15900, kind:'bar',   count:totalPhotos },
+    { key:'highconv',  start:15900, end:20900, kind:'bar',   count:totalPhotos },
+    { key:'highup',    start:20900, end:25900, kind:'bar',   count:totalPhotos },
+    { key:'notify2',   start:25900, end:25900, kind:'check' },
+    { key:'vidcomp',   start:26200, end:31200, kind:'bar',   count:totalVideos },
+    { key:'vidup',     start:31200, end:36200, kind:'bar',   count:totalVideos },
+    { key:'verify',    start:36200, end:36200, kind:'check' }
+  ];
+  var bannerAt = 36200;
+  var cycleLen = 36500;
+
+  var sidebarSegments = [
+    { until:15900, label:'Sending low res',     cls:'badge-blue' },
+    { until:25900, label:'Sending high res',    cls:'badge-teal' },
+    { until:31200, label:'Compressing Videos',  cls:'badge-purple' },
+    { until:36200, label:'Uploading Videos',    cls:'badge-teal' },
+    { until:cycleLen, label:'Complete',         cls:'badge-green' }
+  ];
+
+  var els = {};
+  stages.forEach(function(s){
+    els[s.key] = {
+      check: document.getElementById('sfdemo-step-' + s.key),
+      bar: document.getElementById('sfdemo-bar-' + s.key),
+      n: null
+    };
+    if (els[s.key].check) els[s.key].n = els[s.key].check.querySelector('.n');
+  });
+  var sideBadge = document.getElementById('sfdemo-sidebadge');
+  var banner = document.getElementById('sfdemo-banner');
+
+  function setDone(key){
+    var el = els[key] && els[key].check;
+    if (el && !el.classList.contains('is-done')){
+      el.classList.remove('is-pending');
+      el.classList.add('is-done');
+    }
+  }
+  function resetAll(){
+    stages.forEach(function(s){
+      var e = els[s.key];
+      if (e.check){ e.check.classList.remove('is-done'); e.check.classList.add('is-pending'); }
+      if (e.bar){ e.bar.style.width = '0%'; }
+      if (e.n){ e.n.textContent = '0'; }
+    });
+    banner.classList.remove('show');
+  }
+
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // plays through once and holds on the finished state by default - the
+  // request is for the bars to reach the end and stay there, not loop
+  // forever, regardless of reduced-motion preference
+  var playing = false, startTs = null, rafId = null, oneShot = true, hasStarted = false;
+
+  function frame(ts){
+    if (!playing) return;
+    if (startTs === null) startTs = ts;
+    var rawElapsed = ts - startTs;
+
+    // reduced motion plays through once and holds on the finished state
+    // - it does NOT loop, since a fast-looping reveal reads as
+    // flickering rather than a deliberate one-time reveal
+    if (oneShot && rawElapsed >= cycleLen){
+      stages.forEach(function(s){
+        var e = els[s.key];
+        setDone(s.key);
+        if (e.bar) e.bar.style.width = '100%';
+        if (e.n) e.n.textContent = s.count;
+      });
+      sideBadge.textContent = 'Complete'; sideBadge.className = 'sfdemo-badge badge-green';
+      banner.classList.add('show');
+      playing = false;
+      return;
+    }
+
+    var elapsed = oneShot ? Math.min(rawElapsed, cycleLen) : rawElapsed % cycleLen;
+    if (!oneShot && elapsed < (rafId ? frame._prev || 0 : 0)) resetAll();
+    frame._prev = elapsed;
+
+    stages.forEach(function(s){
+      var e = els[s.key];
+      if (elapsed >= s.end){
+        setDone(s.key);
+        if (e.bar) e.bar.style.width = '100%';
+        if (e.n) e.n.textContent = s.count;
+      } else if (elapsed >= s.start && s.kind === 'bar'){
+        var pct = Math.min(99, Math.round(((elapsed - s.start) / (s.end - s.start)) * 100));
+        if (e.bar) e.bar.style.width = pct + '%';
+        if (e.n) e.n.textContent = Math.round((pct/100) * s.count);
+      }
+    });
+
+    for (var i = 0; i < sidebarSegments.length; i++){
+      if (elapsed < sidebarSegments[i].until){
+        var seg = sidebarSegments[i];
+        if (sideBadge.textContent !== seg.label){
+          sideBadge.textContent = seg.label;
+          sideBadge.className = 'sfdemo-badge ' + seg.cls;
+        }
+        break;
+      }
+    }
+
+    if (elapsed >= bannerAt) banner.classList.add('show');
+    else banner.classList.remove('show');
+
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function play(){
+    // once started, this plays straight through to completion (and, for
+    // the looping non-reduced-motion case, keeps looping) regardless of
+    // scroll position - the observer above only ever calls play(), so
+    // this simple guard is enough to make sure it only ever starts once
+    // per page load, never resets, and never restarts on a later visit
+    if (hasStarted) return;
+    hasStarted = true;
+    playing = true; startTs = null; frame._prev = 0;
+    rafId = requestAnimationFrame(frame);
+  }
+
+  if (reduced){
+    // timing is now identical to the normal path (5s per bar, no
+    // looping) - reduced motion no longer needs its own separate
+    // pacing, since the whole animation already plays once and holds
+    // rather than looping regardless of this preference
+    oneShot = true;
+    var reducedT = 0;
+    var REDUCED_BAR_DURATION = 5000;
+    var REDUCED_GAP = 300;
+    stages.forEach(function(s){
+      if (s.kind === 'bar'){
+        s.start = reducedT;
+        s.end = reducedT + REDUCED_BAR_DURATION;
+        reducedT = s.end;
+      } else {
+        s.start = reducedT;
+        s.end = reducedT;
+        reducedT += REDUCED_GAP;
+      }
+    });
+    // the last stage's own end time (not reducedT, which has an extra
+    // trailing gap added after the final checkmark) is the actual
+    // moment everything - including that final "verify" checkmark -
+    // has finished
+    var lastStageEnd = stages[stages.length - 1].end;
+    cycleLen = lastStageEnd;
+    // the banner should only appear once every checkmark (including the
+    // final "verify" one) has actually finished - deriving this from
+    // the real end-of-cycle timestamp rather than an arbitrary
+    // proportion of the total avoids the banner showing early
+    bannerAt = lastStageEnd;
+    sidebarSegments.forEach(function(seg){ seg.until = Math.round(seg.until * (cycleLen / 15500)); });
+  }
+
+  if ('IntersectionObserver' in window) {
+    // rootMargin shrinks the effective viewport to a centered band, AND
+    // threshold requires meaningful overlap within that band - the two
+    // together are what actually pin this to "the user has scrolled the
+    // app roughly into view", rather than either alone.
+    // Only ever calls play(), never pause() - once triggered, the
+    // animation runs straight through to completion and holds there,
+    // regardless of whether the user scrolls away and back. Revisiting
+    // the section never resets or restarts it.
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){ if (entry.isIntersecting) play(); });
+    }, { threshold: 0.2, rootMargin: '-25% 0px -25% 0px' });
+    io.observe(observeTarget);
+  } else {
+    play();
+  }
+})();
+</script>
+
+<!-- SHOOT STATS -->
+<section class="section" id="shoot-stats">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker" data-editable="shootstats.kicker">// know exactly how every shoot went</div>
+      <h2 data-editable="shootstats.heading">Detailed stats for every shoot, automatically</h2>
+      <p data-editable="shootstats.subheading">No extra effort from the photographer - Shootflow tracks shooting pace, delivery speed and compression savings for every job, so you always know how it went.</p>
+    </div>
+
+    <div class="stats-panel reveal">
+      <div class="stats-panel-header">
+        <div class="stats-panel-title">
+          <span class="stats-shoot-name">Company Leadership Event</span>
+          <span class="stats-shoot-photographer">Shot by Daniel G.</span>
+        </div>
+        <span class="stats-overall-badge" id="stats-overall-badge">Developing</span>
+      </div>
+
+      <div class="stats-row">
+        <div class="stats-block">
+          <div class="stats-block-label">Shooting time</div>
+          <div class="stats-block-value" id="stats-shoot-duration">3h 55m</div>
+          <div class="stats-block-sub">4:00pm to 7:55pm</div>
+        </div>
+        <div class="stats-metric" title="Photos per hour">
+          <div class="stats-metric-num" id="stats-speed">0/hr</div>
+          <div class="stats-metric-label">Speed</div>
+        </div>
+        <div class="stats-metric" title="Time to first low-res delivery">
+          <div class="stats-metric-num" id="stats-lores-time">0m</div>
+          <div class="stats-metric-label">Low-res delivery time</div>
+        </div>
+        <div class="stats-metric" title="Photos delivered per hour">
+          <div class="stats-metric-num" id="stats-delivered-rate">0/hr</div>
+          <div class="stats-metric-label">Photos delivered/hr</div>
+        </div>
+        <div class="stats-metric stats-metric-overall" title="Overall score out of 100">
+          <div class="stats-metric-num" id="stats-overall-score">0/100</div>
+          <div class="stats-metric-label">Overall</div>
+        </div>
+      </div>
+
+      <div class="stats-graphs">
+        <div class="stats-graph-block">
+          <div class="stats-block-label">Photos taken throughout the shoot</div>
+          <svg viewBox="0 0 537 130" class="stats-graph-svg" id="stats-graph-photos">
+            <defs>
+              <linearGradient id="statsPhotoFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#34C1C9" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#34C1C9" stop-opacity="0.02"/>
+              </linearGradient>
+              <clipPath id="statsPhotoClip">
+                <rect id="stats-photo-clip-rect" x="0" y="0" width="0" height="130"/>
+              </clipPath>
+            </defs>
+            <line x1="30" y1="12" x2="527" y2="12" class="stats-grid-line"/>
+            <line x1="30" y1="60" x2="527" y2="60" class="stats-grid-line"/>
+            <line x1="30" y1="108" x2="527" y2="108" class="stats-grid-line stats-grid-line-solid"/>
+            <g clip-path="url(#statsPhotoClip)">
+              <path id="stats-photo-area" fill="url(#statsPhotoFill)"/>
+              <path id="stats-photo-line" fill="none" stroke="#34C1C9" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <g id="stats-photo-points"></g>
+          </svg>
+        </div>
+
+        <div class="stats-graph-block">
+          <div class="stats-block-label">Videos recorded throughout the shoot</div>
+          <svg viewBox="0 0 537 130" class="stats-graph-svg" id="stats-graph-videos">
+            <defs>
+              <linearGradient id="statsVideoFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#9d8bf0" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#9d8bf0" stop-opacity="0.02"/>
+              </linearGradient>
+              <clipPath id="statsVideoClip">
+                <rect id="stats-video-clip-rect" x="0" y="0" width="0" height="130"/>
+              </clipPath>
+            </defs>
+            <line x1="30" y1="12" x2="527" y2="12" class="stats-grid-line"/>
+            <line x1="30" y1="60" x2="527" y2="60" class="stats-grid-line"/>
+            <line x1="30" y1="108" x2="527" y2="108" class="stats-grid-line stats-grid-line-solid"/>
+            <g clip-path="url(#statsVideoClip)">
+              <path id="stats-video-area" fill="url(#statsVideoFill)"/>
+              <path id="stats-video-line" fill="none" stroke="#9d8bf0" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <g id="stats-video-points"></g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="stats-footer-row">
+        <div class="stats-footer-block">
+          <div class="stats-block-label">Full shoot uploaded in</div>
+          <div class="stats-footer-value" id="stats-upload-time">0h 0m</div>
+        </div>
+        <div class="stats-footer-block">
+          <div class="stats-block-label">Compression savings</div>
+          <div class="stats-footer-value" id="stats-compression-pct">0%</div>
+          <div class="stats-block-sub" id="stats-compression-detail">0 GB → 0 GB</div>
+        </div>
+        <div class="stats-footer-block">
+          <div class="stats-block-label">Editor ready to start</div>
+          <div class="stats-footer-value" id="stats-editor-ready">0 min after last photo</div>
+        </div>
+        <div class="stats-footer-block stats-footer-highlight">
+          <div class="stats-block-label">Time saved with Shootflow</div>
+          <div class="stats-footer-value stats-footer-value-highlight" id="stats-time-saved">0h 0m</div>
+          <div class="stats-block-sub">vs uploading manually</div>
+        </div>
+      </div>
+
+      <div class="stats-turnaround">
+        <div class="stats-block-label">Editor turnaround</div>
+        <div class="stats-turnaround-bar">
+          <div class="stats-turnaround-segment stats-turnaround-edit" id="stats-turnaround-edit"><span id="stats-turnaround-edit-label"></span></div>
+          <div class="stats-turnaround-segment stats-turnaround-send" id="stats-turnaround-send"><span id="stats-turnaround-send-label"></span></div>
+        </div>
+        <div class="stats-turnaround-legend">
+          <span><i class="stats-legend-dot stats-legend-dot-edit"></i> Edit &amp; upload to gallery</span>
+          <span><i class="stats-legend-dot stats-legend-dot-send"></i> Gallery → sent to client</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker" data-editable="features.kicker">// built for real shoot conditions</div>
+      <h2 data-editable="features.heading">Not just faster. Built to not break.</h2>
+      <p data-editable="features.subheading">Built to withstand choppy internet</p>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card reveal">
+        <div class="ficon">⚡</div>
+        <h3 data-editable="features.card1.title">Editors start in minutes, not hours</h3>
+        <p data-editable="features.card1.body">Low-res photo raw file proxies are sent to the editor (or your studio) and you're notified immediately - full-resolution files keep converting and syncing in the background while editing has already begun.</p>
+
+        <div class="mini-demo" id="notify-demo">
+          <div class="notify-demo-row">
+            <span class="notify-demo-file mono" id="notify-file-label">low_res_0413.dng</span>
+            <span class="notify-demo-arrow" id="notify-arrow">→</span>
+            <span class="notify-demo-badge" id="notify-badge">
+              <span class="notify-demo-bell">🔔</span>
+              <span class="notify-demo-ping" id="notify-ping"></span>
+            </span>
+          </div>
+          <div class="notify-demo-label mono" id="notify-status-label">Sending low-res proxy...</div>
+        </div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="ficon">🔁</div>
+        <h3 data-editable="features.card2.title">Recovers from interruptions</h3>
+        <p data-editable="features.card2.body">A dropped internet connection mid-upload doesn't lose progress - Shootflow detects it, resumes automatically, and retries failed transfers without you noticing.</p>
+
+        <div class="conn-demo" id="conn-demo">
+          <div class="conn-demo-status">
+            <span class="conn-dot" id="conn-dot"></span>
+            <span class="conn-label" id="conn-label">Online</span>
+          </div>
+          <div class="conn-demo-track">
+            <div class="conn-demo-fill" id="conn-demo-fill"></div>
+          </div>
+          <div class="conn-demo-pct mono" id="conn-demo-pct">0%</div>
+        </div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="ficon">🛡️</div>
+        <h3 data-editable="features.card3.title">Verifies, doesn't assume</h3>
+        <p data-editable="features.card3.body">Every file is checked after it lands in&nbsp; the studio's Dropbox - not just marked complete because the transfer finished. If disk space runs low, it pauses gracefully instead of corrupting a shoot.</p>
+
+        <div class="mini-demo" id="verify-demo">
+          <div class="verify-demo-list" id="verify-demo-list"></div>
+        </div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="ficon">🔔</div>
+        <h3 data-editable="features.card5.title">Notifies the right people, per event</h3>
+        <p data-editable="features.card5.body">Real time notifications on Signal, WhatsApp, or ntfy - each team member chooses exactly which events they hear about: new shoot, low-res ready, upload complete, gallery ready. No spam, full visibility.</p>
+
+        <div class="mini-demo" id="channel-demo">
+          <div class="channel-demo-row" id="channel-row-signal">
+            <span class="channel-name mono">Signal</span>
+            <span class="channel-demo-msg mono" id="channel-msg-signal"></span>
+            <span class="channel-icon-stack">
+              <span class="channel-msg-icon" id="channel-icon-signal">💬</span>
+              <span class="channel-received-badge" id="channel-received-signal">✓</span>
+            </span>
+          </div>
+          <div class="channel-demo-row" id="channel-row-whatsapp">
+            <span class="channel-name mono">WhatsApp</span>
+            <span class="channel-demo-msg mono" id="channel-msg-whatsapp"></span>
+            <span class="channel-icon-stack">
+              <span class="channel-msg-icon" id="channel-icon-whatsapp">💬</span>
+              <span class="channel-received-badge" id="channel-received-whatsapp">✓</span>
+            </span>
+          </div>
+          <div class="channel-demo-row" id="channel-row-ntfy">
+            <span class="channel-name mono">ntfy</span>
+            <span class="channel-demo-msg mono" id="channel-msg-ntfy"></span>
+            <span class="channel-icon-stack">
+              <span class="channel-msg-icon" id="channel-icon-ntfy">💬</span>
+              <span class="channel-received-badge" id="channel-received-ntfy">✓</span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="ficon">📊</div>
+        <h3 data-editable="features.card6.title">The whole studio, from your phone</h3>
+        <p data-editable="features.card6.body">A live dashboard shows every active shoot's progress remotely. Scan a QR code from the app to check stats and leaderboards without opening a laptop.</p>
+
+        <div class="mini-demo" id="dash-demo">
+          <div class="dash-demo-stat"><span class="dash-demo-num mono" id="dash-num-active">0</span><span class="dash-demo-caption mono">active shoots</span></div>
+          <div class="dash-demo-stat"><span class="dash-demo-num mono" id="dash-num-files">0</span><span class="dash-demo-caption mono">files synced</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FORMATS -->
+<section class="section" id="formats">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker" data-editable="formats.kicker">// format support</div>
+      <h2 data-editable="formats.heading">Every camera brand. Real video production, not just clips.</h2>
+      <p data-editable="formats.subheading">RAW support across essentially every major manufacturer, plus professional and cinema-grade video formats - this isn't a photo tool with video bolted on.</p>
+    </div>
+
+    <div class="formats-panel reveal">
+      <div class="format-col">
+        <div class="fc-title">PHOTO / RAW</div>
+        <div class="format-tags">
+          <span>.CR2</span><span>.CR3</span><span>.CRW</span><span>.NEF</span><span>.NRW</span>
+          <span>.ARW</span><span>.SR2</span><span>.SRF</span><span>.RAF</span><span>.RW2</span>
+          <span>.ORF</span><span>.PEF</span><span>.DNG</span><span>.IIQ</span><span>.FFF</span><span>.MOS</span>
+        </div>
+      </div>
+      <div class="format-col">
+        <div class="fc-title">VIDEO / AUDIO</div>
+        <div class="format-tags">
+          <span>.MP4</span><span>.MOV</span><span>.AVI</span><span>.MKV</span><span>.MTS</span>
+          <span>.WMV</span><span>.R3D</span><span>.BRAW</span><span>.ProRes</span><span>.MXF</span><span>+ synced audio</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO IT'S FOR -->
+<section class="section" id="who">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker" data-editable="who.kicker">// who it's for</div>
+      <h2 data-editable="who.heading">Built around handing off, not just uploading.</h2>
+    </div>
+
+    <div class="who-grid">
+      <div class="who-card reveal">
+        <div class="wn">01</div>
+        <h3 data-editable="who.card1.title">Solo photographers</h3>
+        <p data-editable="who.card1.body">Stop babysitting uploads after every shoot. Drop the card in and get files to editors faster, without touching it again.</p>
+      </div>
+      <div class="who-card reveal">
+        <div class="wn">02</div>
+        <h3 data-editable="who.card2.title">Studios with editing teams</h3>
+        <p data-editable="who.card2.body">The low-res-first pipeline plus automated notifications is built specifically around handing off to someone else, fast.</p>
+      </div>
+      <div class="who-card reveal">
+        <div class="wn">03</div>
+        <h3 data-editable="who.card3.title">Event & wedding studios</h3>
+        <p data-editable="who.card3.body">Multi-card shoots, same-day turnaround pressure, and team-wide notifications - built for high-volume, time-pressured days.</p>
+      </div>
+      <div class="who-card reveal">
+        <div class="wn">04</div>
+        <h3 data-editable="who.card4.title">Studios shooting video too</h3>
+        <p data-editable="who.card4.body">RED, BRAW and ProRes support means it's not limited to phone clips - it handles real video production output.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="wrap">
+    <div class="cta-panel reveal">
+      <h2 data-editable="cta.heading">Streamline shoot delivery</h2>
+      <p data-editable="cta.subheading">Shootflow is currently onboarding studios for early access. Tell us about your workflow and we'll get you set up.</p>
+      <a href="mailto:hello@shootflow.au" class="btn-primary" data-editable="cta.button">Get early access</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap fwrap">
+    <div class="fbrand"><img src="logo.png" alt="Shootflow"> © 2026 Shootflow</div>
+    <div class="flinks">
+      <a href="#how-it-works">How it works</a>
+      <a href="#features">Features</a>
+      <a href="mailto:hello@shootflow.au">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ---------- Hub & spoke network animation ----------
+  // A continuously-looping, time-based ambient animation (distinct from the
+  // scroll-scrubbed pipeline below) representing the live network: multiple
+  // studios as hubs, multiple photographers around them, straight diagonal
+  // connection lines crossing through the center. Each connection sends a
+  // batch of particles (standing in for a shoot's worth of photos) that
+  // depart together and complete the whole batch transfer - first photo out
+  // to last photo landed - in 4 seconds. A "gravity" easing curve makes
+  // particles travel fast for most of the trip and then pull together and
+  // slow sharply as they approach the studio, so a batch that leaves spread
+  // out in time visibly converges right as it lands - gravity toward the
+  // studio, not the midpoint. Every photographer connects to two studios,
+  // but only ever uploads to one at a time: they send a shoot on site,
+  // then after a delay may send a different shoot to the other studio -
+  // never both at once. Each photographer runs its own staggered cycle so
+  // different photographers are never all transferring together.
+  // Photographer nodes are visible only while actively uploading and fade
+  // out - relocating to a new ring position - during the delay between
+  // one studio and the next, so they're never hidden mid-upload but do
+  // disappear during the gap before the next shoot goes out. Connection
+  // lines draw themselves in as a photographer becomes active and retract
+  // when it goes idle.
+
+  // ---------- How it works: scroll intro + one-shot walkthrough ----------
+  // A pinned, scroll-scrubbed section (same sticky mechanism as the live
+  // pipeline below) that introduces the studio, photo editor and video
+  // editor nodes one at a time as the user scrolls, then - once the
+  // intro is fully scrolled through - plays a single detailed walkthrough
+  // of a real shoot moving through the whole system: photographers
+  // appear, low-res goes to the editor while high-res and video stream in
+  // parallel, the editor's progress bar climbs, edits get applied to the
+  // finished high-res files, and the finished shoot reaches the client.
+  // The walkthrough plays once and holds on a closing summary, rather
+  // than looping like the ambient network animation further down.
+  (function initHowItWorks() {
+    const section = document.getElementById('how-it-works');
+    const svg = document.getElementById('hiw-svg');
+    if (!section || !svg) return;
+
+    const W = 900, H = 620;
+    const CENTER = { x: W / 2, y: H / 2 };
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const lineLayer = document.getElementById('hiw-connection-lines');
+    const pulseLayer = document.getElementById('hiw-pulse-layer');
+    const studioLayer = document.getElementById('hiw-studio-node');
+    const editorLayer = document.getElementById('hiw-editor-nodes');
+    const photoLayer = document.getElementById('hiw-photo-nodes');
+    const clientLayer = document.getElementById('hiw-client-node');
+    const clientSeparatorLayer = document.getElementById('hiw-client-separator');
+    const editorUiLayer = document.getElementById('hiw-editor-ui');
+    const stage = svg.closest('.hiw-stage');
+
+    // ---- node positions ----
+    const studio = { x: CENTER.x, y: CENTER.y, icon: '🏢', name: 'Your Photo Studio' };
+    const photoEditor = { x: CENTER.x - 130, y: CENTER.y - 70, icon: '🖥️', name: 'Photo Editor' };
+    const videoEditor = { x: CENTER.x + 130, y: CENTER.y - 70, icon: '🎬', name: 'Video Editor' };
+    const client = { x: CENTER.x, y: 20, icon: '📦', name: 'Client' };
+
+    const photoCount = 6;
+    const photographers = [];
+    // scattered rather than a perfect ring - each photographer gets an
+    // evenly-spread base angle (so they don't cluster or overlap) with
+    // randomized jitter on both angle and distance, so the crowd reads as
+    // photographers spread out around the venue rather than a neat circle.
+    // The first photographer (used for the solo intro sequence) gets a
+    // fixed bottom-center position instead of a randomized one, so the
+    // intro always reads the same way regardless of the random scatter.
+    const MIN_PHOTOGRAPHER_Y = 175; // keeps everyone clear of the client node, its divider and captions near the top
+    // shared position-randomizer, reused both for the initial layout
+    // below AND later to relocate a photographer to a fresh spot once
+    // they fade out after a shoot or two
+    function randomPhotographerPos(i, photoCount) {
+      const baseAngle = (Math.PI * 2 * i) / photoCount + Math.PI / 2;
+      const angleJitter = (Math.random() - 0.5) * (Math.PI * 2 / photoCount) * 0.7;
+      const angle = baseAngle + angleJitter;
+      const radius = 210 + Math.random() * 90; // 210-300, varying distance from center
+      return {
+        x: CENTER.x + Math.cos(angle) * radius,
+        y: Math.max(MIN_PHOTOGRAPHER_Y, CENTER.y + Math.sin(angle) * radius * 0.9 + 40),
+      };
+    }
+    for (let i = 0; i < photoCount; i++) {
+      if (i === 0) {
+        photographers.push({ id: 'hp0', x: CENTER.x, y: 560, icon: '📷' });
+        continue;
+      }
+      const pos = randomPhotographerPos(i, photoCount);
+      photographers.push({ id: 'hp' + i, x: pos.x, y: pos.y, icon: '📷' });
+    }
+
+    // scattered "new client" nodes for the crowd sequence - each of the
+    // rest-of-crowd photographers delivers to their own client, appearing
+    // wherever they land rather than all funneling into the single
+    // original client node. Same jitter approach as the photographer
+    // scatter above, using a different angular offset so they don't
+    // land in the same spots as the photographers themselves.
+    const scatteredClients = [];
+    const MAX_SCATTERED_Y = 600; // keeps everyone clear of the bottom canvas edge
+    for (let i = 0; i < photoCount - 1; i++) {
+      const baseAngle = (Math.PI * 2 * i) / (photoCount - 1) + Math.PI / 2 + (Math.PI / (photoCount - 1));
+      const angleJitter = (Math.random() - 0.5) * (Math.PI * 2 / (photoCount - 1)) * 0.7;
+      const angle = baseAngle + angleJitter;
+      const radius = 230 + Math.random() * 90;
+      scatteredClients.push({
+        id: 'nc' + i,
+        x: CENTER.x + Math.cos(angle) * radius,
+        y: Math.max(MIN_PHOTOGRAPHER_Y, Math.min(MAX_SCATTERED_Y, CENTER.y + Math.sin(angle) * radius * 0.9 + 40)),
+        icon: '📦',
+        name: 'Client',
+      });
+    }
+
+    // ---- drawing helpers ----
+    function makeNodeGroup(layer, node, glowUrl, nodeClass, r, iconSize) {
+      const g = document.createElementNS(svgNS, 'g');
+      g.setAttribute('class', 'hiw-node-badge');
+      g.style.opacity = 0;
+      g.style.transition = 'opacity .4s ease';
+      // transform-origin needs the node's actual SVG-space center so any
+      // scaling applied to this badge (desktop-only sizing below) shrinks
+      // in place rather than shifting the node off its plotted position
+      g.style.transformBox = 'fill-box';
+      g.style.transformOrigin = 'center';
+
+      const glow = document.createElementNS(svgNS, 'circle');
+      glow.setAttribute('cx', node.x); glow.setAttribute('cy', node.y);
+      glow.setAttribute('r', r + 14);
+      glow.setAttribute('fill', glowUrl);
+      g.appendChild(glow);
+
+      const circle = document.createElementNS(svgNS, 'circle');
+      circle.setAttribute('cx', node.x); circle.setAttribute('cy', node.y);
+      circle.setAttribute('r', r);
+      circle.setAttribute('class', nodeClass);
+      g.appendChild(circle);
+
+      const icon = document.createElementNS(svgNS, 'text');
+      icon.setAttribute('x', node.x); icon.setAttribute('y', node.y);
+      icon.setAttribute('class', 'net-node-icon');
+      icon.setAttribute('font-size', iconSize);
+      icon.textContent = node.icon;
+      g.appendChild(icon);
+
+      layer.appendChild(g);
+      return g;
+    }
+
+    const studioGroup = makeNodeGroup(studioLayer, studio, 'url(#hiwGlowStudio)', 'net-node-studio', 28, 20);
+    const studioLabel = document.createElementNS(svgNS, 'text');
+    studioLabel.setAttribute('x', studio.x); studioLabel.setAttribute('y', studio.y + 46);
+    studioLabel.setAttribute('class', 'net-node-label hiw-node-label studio-label');
+    studioLabel.textContent = studio.name;
+    studioLabel.style.opacity = 0;
+    studioLabel.style.transition = 'opacity .4s ease';
+    studioLayer.appendChild(studioLabel);
+
+    const photoEditorGroup = makeNodeGroup(editorLayer, photoEditor, 'url(#hiwGlowEditor)', 'net-node-photo', 20, 15);
+    const photoEditorLabel = document.createElementNS(svgNS, 'text');
+    photoEditorLabel.setAttribute('x', photoEditor.x); photoEditorLabel.setAttribute('y', photoEditor.y - 30);
+    photoEditorLabel.setAttribute('class', 'net-node-label hiw-node-label');
+    photoEditorLabel.textContent = photoEditor.name;
+    photoEditorLabel.style.opacity = 0;
+    photoEditorLabel.style.transition = 'opacity .4s ease';
+    editorLayer.appendChild(photoEditorLabel);
+
+    const videoEditorGroup = makeNodeGroup(editorLayer, videoEditor, 'url(#hiwGlowEditor)', 'net-node-photo', 20, 15);
+    const videoEditorLabel = document.createElementNS(svgNS, 'text');
+    videoEditorLabel.setAttribute('x', videoEditor.x); videoEditorLabel.setAttribute('y', videoEditor.y - 30);
+    videoEditorLabel.setAttribute('class', 'net-node-label hiw-node-label');
+    videoEditorLabel.textContent = videoEditor.name;
+    videoEditorLabel.style.opacity = 0;
+    videoEditorLabel.style.transition = 'opacity .4s ease';
+    editorLayer.appendChild(videoEditorLabel);
+
+    const clientGroup = makeNodeGroup(clientLayer, client, 'url(#hiwGlowClient)', 'net-node-studio', 30, 22);
+    clientGroup.querySelector('circle:nth-child(2)').style.stroke = '#3fd48a';
+    const clientLabel = document.createElementNS(svgNS, 'text');
+    clientLabel.setAttribute('x', client.x); clientLabel.setAttribute('y', client.y + 54);
+    clientLabel.setAttribute('class', 'net-node-label hiw-node-label');
+    clientLabel.style.fill = '#3fd48a';
+    clientLabel.textContent = client.name;
+    clientLabel.style.opacity = 0;
+    clientLabel.style.transition = 'opacity .4s ease';
+    clientLayer.appendChild(clientLabel);
+
+    const photoGroups = photographers.map((p, idx) => {
+      const g = makeNodeGroup(photoLayer, p, 'url(#hiwGlowPhoto)', 'net-node-photo', 14, 12);
+      const label = document.createElementNS(svgNS, 'text');
+      label.setAttribute('x', p.x);
+      label.setAttribute('y', p.y + 34);
+      label.setAttribute('class', 'net-node-label hiw-node-label');
+      label.textContent = 'Photographer ' + (idx + 1);
+      label.style.opacity = 0;
+      label.style.transition = 'opacity .4s ease';
+      photoLayer.appendChild(label);
+      // tracks how many shoots this photographer has sent from their
+      // current spot, and how many they'll do before fading away and
+      // relocating somewhere new (1 or 2, decided fresh each time)
+      return { node: p, el: g, label, shootsSinceMove: 0, fadeAfterShoots: 1 + Math.floor(Math.random() * 2) };
+    });
+
+    // scattered new-client nodes for the crowd sequence - hidden until
+    // their photographer's shoot actually arrives, styled the same as
+    // the original client node (green stroke) since they represent the
+    // same kind of destination, just appearing wherever they land
+    const scatteredClientGroups = scatteredClients.map(c => {
+      const g = makeNodeGroup(clientLayer, c, 'url(#hiwGlowClient)', 'net-node-studio', 22, 17);
+      g.querySelector('circle:nth-child(2)').style.stroke = '#3fd48a';
+      const label = document.createElementNS(svgNS, 'text');
+      label.setAttribute('x', c.x); label.setAttribute('y', c.y + 40);
+      label.setAttribute('class', 'net-node-label hiw-node-label');
+      label.style.fill = '#3fd48a';
+      label.textContent = c.name;
+      label.style.opacity = 0;
+      label.style.transition = 'opacity .4s ease';
+      clientLayer.appendChild(label);
+      return { node: c, el: g, label };
+    });
+
+    // editor progress panel (HTML overlay, positioned via JS to track the
+    // photo editor node's on-screen position)
+    const editorPanel = document.createElement('div');
+    editorPanel.className = 'hiw-editor-panel hiw-editor-panel-multi';
+    editorPanel.innerHTML = `
+      <div class="hiw-editor-panel-label">Editing progress</div>
+      <div class="hiw-editor-rows" id="hiw-editor-rows"></div>
+    `;
+    stage.appendChild(editorPanel);
+    const editorRows = editorPanel.querySelector('#hiw-editor-rows');
+
+    // a matching status panel shown briefly right when low-res proxies
+    // land at the editor - same visual treatment as the editing-progress
+    // panel above, but a one-line status rather than a live progress bar.
+    // Only one of these panels is ever visible at a time: this one hides
+    // itself right before the editing-progress panel appears.
+    const loResPanel = document.createElement('div');
+    loResPanel.className = 'hiw-editor-panel';
+    loResPanel.innerHTML = `
+      <div class="hiw-editor-panel-label">Low-res raw proxies</div>
+      <div class="hiw-editor-panel-status">Sent to editor</div>
+    `;
+    stage.appendChild(loResPanel);
+
+    // a status panel showing the high-res transfer happening, positioned
+    // near the studio (its destination) rather than the editor - this
+    // runs concurrently with the editing-progress panel, since the two
+    // things are genuinely happening at the same time
+    const hiResPanel = document.createElement('div');
+    hiResPanel.className = 'hiw-editor-panel';
+    hiResPanel.innerHTML = `
+      <div class="hiw-editor-panel-label">High-res originals</div>
+      <div class="hiw-editor-panel-status">Sending to studio</div>
+    `;
+    stage.appendChild(hiResPanel);
+
+    // a matching status panel for the very first beat of the walkthrough
+    // - the photographer shooting on site - shown briefly (about a
+    // second) before the low-res panel above takes its place
+    const photographerPanel = document.createElement('div');
+    photographerPanel.className = 'hiw-editor-panel hiw-editor-panel-wide';
+    photographerPanel.innerHTML = `
+      <div class="hiw-editor-panel-label">Photographer</div>
+      <div class="hiw-editor-panel-status">Using the Shootflow app to send the shoot</div>
+    `;
+    stage.appendChild(photographerPanel);
+
+    function positionOverlay(el, node, offsetX, offsetY) {
+      // converts an SVG-space node position into a percentage position
+      // within the .hiw-stage box, so the HTML overlay tracks it even as
+      // the SVG scales responsively
+      const leftPct = (node.x / W) * 100;
+      const topPct = (node.y / H) * 100;
+      el.style.left = `calc(${leftPct}% + ${offsetX}px)`;
+      el.style.top = `calc(${topPct}% + ${offsetY}px)`;
+    }
+    positionOverlay(editorPanel, photoEditor, -75, 34);
+    positionOverlay(loResPanel, photoEditor, -75, 34); // same spot as the editing panel - only one shows at a time
+    positionOverlay(hiResPanel, studio, 40, 50); // near the studio - its destination, and runs alongside the editing panel
+    positionOverlay(photographerPanel, photoGroups[0].node, -75, -60); // near the solo photographer, above the node
+
+    // node captions (small floating labels that appear briefly to
+    // introduce each node during the scroll-intro phase)
+    function makeCaption(text) {
+      const el = document.createElement('div');
+      el.className = 'hiw-node-caption';
+      el.textContent = text;
+      stage.appendChild(el);
+      return el;
+    }
+
+    // draws a short leader line between a caption and the node it
+    // describes, so it's visually obvious which label belongs to which
+    // node - positioned using the same percentage+pixel-offset scheme as
+    // positionOverlay itself, so it tracks correctly as the stage resizes
+    function makeConnector(node, captionOffsetX, captionOffsetY) {
+      const el = document.createElement('div');
+      el.className = 'hiw-node-connector';
+
+      // anchor the line at the NODE's actual position (no offset) - the
+      // line then extends toward the caption, which sits at
+      // node-position + (captionOffsetX, captionOffsetY)
+      const leftPct = (node.x / W) * 100;
+      const topPct = (node.y / H) * 100;
+
+      const length = Math.hypot(captionOffsetX, captionOffsetY);
+      const angleRad = Math.atan2(captionOffsetY, captionOffsetX);
+      const angleDeg = angleRad * (180 / Math.PI);
+
+      el.style.left = `calc(${leftPct}%)`;
+      el.style.top = `calc(${topPct}%)`;
+      el.style.width = length + 'px';
+      el.style.transform = `rotate(${angleDeg}deg)`;
+      el.style.transformOrigin = '0% 50%';
+
+      stage.appendChild(el);
+      return el;
+    }
+    // studio intro caption removed - its permanent node label already
+    // says what it is, matching the same reasoning as the editor nodes
+    // photo editor / video editor no longer get their own intro captions -
+    // their permanent node labels already say what they are, so a
+    // temporary caption repeating "Photo Editor" / "Video Editor" was
+    // redundant
+
+    // ---- path/particle helpers, matching the existing network animation's style ----
+    function makeStraightPath(from, to) {
+      return {
+        path: [{ x: from.x, y: from.y }, { x: to.x, y: to.y }],
+        totalLength: Math.hypot(to.x - from.x, to.y - from.y),
+      };
+    }
+    function pointOnPath(c, t) {
+      const a = c.path[0], b = c.path[1];
+      return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+    }
+    function easeGravity(t) {
+      return 1 - Math.pow(1 - t, 2.2);
+    }
+    function drawLine(from, to) {
+      const line = document.createElementNS(svgNS, 'polyline');
+      line.setAttribute('points', `${from.x},${from.y} ${to.x},${to.y}`);
+      line.setAttribute('class', 'net-line');
+      const len = Math.hypot(to.x - from.x, to.y - from.y);
+      line.style.strokeDasharray = len;
+      line.style.strokeDashoffset = len;
+      lineLayer.appendChild(line);
+      return line;
+    }
+    function drawParticle(color) {
+      const dot = document.createElementNS(svgNS, 'circle');
+      dot.setAttribute('r', 2);
+      dot.setAttribute('fill', color);
+      dot.setAttribute('class', 'net-pulse');
+      dot.setAttribute('opacity', 0);
+      pulseLayer.appendChild(dot);
+      return dot;
+    }
+
+    // fires a small batch of particles once along a given path, calling
+    // onDone when the whole batch has arrived. Purely time-based (no
+    // looping) - used throughout the one-shot walkthrough below.
+    function fireBatch(fromNode, toNode, opts) {
+      opts = opts || {};
+      const count = opts.count || 10;
+      const travel = opts.travel || 1400;
+      const spread = opts.spread || 500;
+      const color = opts.color || '#34C1C9';
+      const onDone = opts.onDone;
+
+      const path = makeStraightPath(fromNode, toNode);
+      const line = drawLine(fromNode, toNode);
+      requestAnimationFrame(() => { line.style.strokeDashoffset = '0'; });
+
+      const particles = [];
+      for (let i = 0; i < count; i++) {
+        particles.push({ el: drawParticle(color), departAt: (i / count) * spread });
+      }
+
+      const start = performance.now();
+      let doneCalled = false;
+      function step(ts) {
+        const elapsed = ts - start;
+        let allDone = true;
+        particles.forEach(p => {
+          const local = elapsed - p.departAt;
+          if (local < 0) { allDone = false; return; }
+          if (local >= travel) { p.el.setAttribute('opacity', 0); return; }
+          allDone = false;
+          const rawT = local / travel;
+          const t = easeGravity(rawT);
+          const pos = pointOnPath(path, t);
+          p.el.setAttribute('cx', pos.x);
+          p.el.setAttribute('cy', pos.y);
+          const fade = Math.min(1, Math.min(rawT, 1 - rawT) * 10);
+          p.el.setAttribute('opacity', 0.35 + fade * 0.65);
+        });
+        if (!allDone) {
+          requestAnimationFrame(step);
+        } else if (!doneCalled) {
+          doneCalled = true;
+          if (onDone) onDone();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    // ---- scroll-driven intro (studio -> photo editor -> video editor) ----
+    // node reveal timing only - the heading text that used to narrate
+    // each step was removed since the popup boxes already explain what
+    // each node is
+    const STEP_COUNT = 5;
+    const STEP_DURATION = 700; // ms each intro step holds before advancing to the next
+
+    let walkthroughStarted = false;
+
+    function showStep(stepIndex) {
+      if (stepIndex >= 0) {
+        studioGroup.style.opacity = 1;
+        studioLabel.style.opacity = 1;
+      }
+      if (stepIndex >= 1) {
+        photoGroups[0].el.style.opacity = 1;
+        photoGroups[0].label.style.opacity = 1;
+      }
+      if (stepIndex >= 2) {
+        photoEditorGroup.style.opacity = 1;
+        photoEditorLabel.style.opacity = 1;
+      }
+      if (stepIndex >= 3) {
+        videoEditorGroup.style.opacity = 1;
+        videoEditorLabel.style.opacity = 1;
+      }
+      if (stepIndex >= 4) {
+        // the client appears last, right before the walkthrough begins
+        clientGroup.style.opacity = 1;
+        clientLabel.style.opacity = 1;
+      }
+    }
+
+    // plays the five intro steps one at a time on a fixed timer, then
+    // starts the one-shot walkthrough - runs automatically, once, the
+    // first time the section is scrolled into view (see the
+    // IntersectionObserver below), rather than being driven by how far
+    // the user has scrolled
+    function playIntroThenWalkthrough() {
+      for (let i = 0; i < STEP_COUNT; i++) {
+        setTimeout(() => showStep(i), i * STEP_DURATION);
+      }
+
+      setTimeout(() => {
+        if (walkthroughStarted) return; // guards against any duplicate trigger
+        walkthroughStarted = true;
+        runWalkthrough();
+      }, STEP_COUNT * STEP_DURATION);
+    }
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !walkthroughStarted) {
+          playIntroThenWalkthrough();
+        }
+      });
+    }, { threshold: 0.4 });
+    sectionObserver.observe(section);
+
+    // separate, lightweight visibility flag for the indefinite repeat
+    // loop below (once the initial walkthrough has finished) - pauses
+    // it while the section is off-screen rather than letting it keep
+    // firing particle batches and timers forever in the background
+    let repeatLoopVisible = false;
+    const repeatLoopObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => { repeatLoopVisible = entry.isIntersecting; });
+    }, { threshold: 0.05 });
+    repeatLoopObserver.observe(section);
+
+    // ---- one-shot walkthrough ----
+    // Starts with a single photographer to teach the low-res-then-high-res
+    // sequence clearly, carries that one shoot all the way through editing
+    // and delivery to the client, THEN brings the rest of the
+    // photographers in together to show the same thing happening at
+    // scale, simultaneously, ending in a second, bigger delivery.
+    function runWalkthrough() {
+      const soloPhotographer = photoGroups[0];
+      const restOfPhotographers = photoGroups.slice(1);
+
+      // stage 1: just the one photographer fades in, with an introduction
+      soloPhotographer.el.style.opacity = 1;
+      photoGroups[0].label.style.opacity = 1;
+      requestAnimationFrame(() => { photographerPanel.classList.add('show'); });
+
+      setTimeout(() => {
+        // only one status panel at a time - this one hides right before
+        // the low-res panel below takes its place
+        photographerPanel.classList.remove('show');
+
+        // stage 2: this one photographer's low-res proxy goes straight to
+        // the photo editor - it doesn't route via the studio first, so
+        // editing can start as fast as possible
+        requestAnimationFrame(() => {
+          loResPanel.classList.add('show');
+        });
+
+        fireBatch(soloPhotographer.node, photoEditor, { count: 8, travel: 500, spread: 150, color: '#7a6ee6', onDone: () => {
+          // only one status panel is visible at a time - hide the
+          // low-res panel right as the editing-progress panel takes over
+          loResPanel.classList.remove('show');
+          editorPanel.classList.add('show');
+
+          // editing starts the INSTANT low-res lands - not after waiting
+          // for high-res. startEditing (with sendHiRes:true) starts the
+          // editing-progress bar climbing and fires the high-res transfer
+          // to the studio at the same moment, so both run concurrently;
+          // delivery only proceeds once both have actually finished.
+          startEditing([soloPhotographer], true, introduceRestOfPhotographers);
+        }});
+      }, 2200); // longer message needs more time to actually read than the previous short one did
+
+      function introduceRestOfPhotographers() {
+        // the rest of the photographers fade in together, to show that
+        // many photographers can do the same thing at once - only once
+        // the first shoot has already made it all the way to the client.
+        // Their scattered clients appear at the same time, not later
+        // when their shoot happens to arrive - they're part of the map
+        // from the start of this round, just like the photographers are.
+        const crowdCaption = makeCaption('Every photographer does this at the same time');
+        positionOverlay(crowdCaption, { x: CENTER.x, y: studio.y + 190 }, -140, 0);
+        restOfPhotographers.forEach((g, i) => {
+          setTimeout(() => {
+            g.el.style.opacity = 1;
+            g.label.style.opacity = 1;
+          }, i * 90);
+        });
+        scatteredClientGroups.forEach((c, i) => {
+          setTimeout(() => {
+            c.el.style.opacity = 1;
+            c.label.style.opacity = 1;
+          }, i * 90);
+        });
+        requestAnimationFrame(() => { crowdCaption.classList.add('show'); });
+
+        setTimeout(() => {
+          crowdCaption.classList.remove('show');
+          runFullCrowdSequence();
+        }, restOfPhotographers.length * 90 + 1400);
+      }
+
+      function runFullCrowdSequence() {
+        // low-res proxies no longer wait for one shared bar - the
+        // low-res panel is just a brief "sending" indicator, since
+        // editing itself now starts independently per shoot below
+        editorPanel.classList.remove('show');
+        loResPanel.classList.add('show');
+
+        // photographers upload at meaningfully different times - each
+        // gets its own slot across the window with a little jitter, so
+        // there's always genuine visible separation between them rather
+        // than a small chance of several landing close together by pure
+        // random luck
+        const SEND_WINDOW = 4200;
+        const slotWidth = SEND_WINDOW / photoGroups.length;
+        const sendDelays = photoGroups.map((g, idx) => idx * slotWidth + Math.random() * slotWidth * 0.7);
+
+        let loArrivedCount = 0;
+        let deliveredCount = 0;
+        let beatShown = false;
+
+        photoGroups.forEach((g, i) => {
+          setTimeout(() => {
+            sendOneShoot(g, i, () => {
+              loArrivedCount++;
+              if (loArrivedCount === photoGroups.length) loResPanel.classList.remove('show');
+            }, () => {
+              deliveredCount++;
+              // the "behind the scenes" explanation is a one-time beat,
+              // shown once the first full round has genuinely finished -
+              // after that the diagram just keeps quietly cycling more
+              // shoots through in the background, indefinitely, without
+              // repeating the explanation every time
+              if (!beatShown && deliveredCount === photoGroups.length) {
+                beatShown = true;
+                showBehindTheScenesBeat(() => { scheduleNextShoot(g, i); });
+              } else if (beatShown) {
+                scheduleNextShoot(g, i);
+              }
+            });
+          }, sendDelays[i]);
+        });
+      }
+
+      // after a pause, this photographer sends another shoot - and once
+      // IT delivers, schedules the next one after them too, so the whole
+      // diagram keeps cycling new shoots through indefinitely rather
+      // than stopping once the first round is done
+      // moves a photographer's node (and its label) to a fresh random
+      // spot - updates the underlying circle/glow/icon coordinates
+      // directly rather than recreating the DOM elements, and keeps the
+      // node's own object (g.node) in sync so anything reading its
+      // position afterward (particle paths, label lookups) sees the
+      // new location
+      function relocatePhotographerNode(g) {
+        const pos = randomPhotographerPos(Math.floor(Math.random() * photoCount), photoCount);
+        g.node.x = pos.x;
+        g.node.y = pos.y;
+        const glow = g.el.children[0], circle = g.el.children[1], icon = g.el.children[2];
+        if (glow) { glow.setAttribute('cx', pos.x); glow.setAttribute('cy', pos.y); }
+        if (circle) { circle.setAttribute('cx', pos.x); circle.setAttribute('cy', pos.y); }
+        if (icon) { icon.setAttribute('x', pos.x); icon.setAttribute('y', pos.y); }
+        if (g.label) { g.label.setAttribute('x', pos.x); g.label.setAttribute('y', pos.y + 34); }
+      }
+
+      function scheduleNextShoot(g, i) {
+        const REPEAT_PAUSE_MIN = 1500, REPEAT_PAUSE_MAX = 4000;
+        const pause = REPEAT_PAUSE_MIN + Math.random() * (REPEAT_PAUSE_MAX - REPEAT_PAUSE_MIN);
+        setTimeout(() => {
+          // this loop runs indefinitely, so it pauses itself while the
+          // section is scrolled out of view rather than continuing to
+          // fire particle batches and timers off-screen forever - it
+          // simply checks again shortly after instead of sending
+          if (!repeatLoopVisible) {
+            setTimeout(() => scheduleNextShoot(g, i), 1000);
+            return;
+          }
+
+          // after a shoot or two at the same spot, this photographer
+          // fades out, relocates somewhere new, then fades back in and
+          // carries on - reads as one photographer wrapping up and a
+          // new one showing up nearby, rather than the same six dots
+          // sitting in the same six spots forever
+          if (g.shootsSinceMove >= g.fadeAfterShoots) {
+            g.el.style.opacity = 0;
+            if (g.label) g.label.style.opacity = 0;
+            setTimeout(() => {
+              relocatePhotographerNode(g);
+              g.shootsSinceMove = 0;
+              g.fadeAfterShoots = 1 + Math.floor(Math.random() * 2); // 1 or 2 shoots before the next move
+              // a beat after relocating, fade back in at the new spot
+              setTimeout(() => {
+                g.el.style.opacity = 1;
+                if (g.label) g.label.style.opacity = 1;
+                sendNextAfterMove();
+              }, 500);
+            }, 400); // matches the .4s node fade-out transition
+            return;
+          }
+
+          sendNextAfterMove();
+
+          function sendNextAfterMove() {
+            // a brief pop as this photographer starts a fresh shoot
+            const nodeCircle = g.el.querySelector('circle:nth-child(2)');
+            if (nodeCircle) {
+              nodeCircle.classList.remove('hiw-client-bounce');
+              void nodeCircle.getBBox();
+              nodeCircle.classList.add('hiw-client-bounce');
+            }
+            g.shootsSinceMove++;
+            sendOneShoot(g, i, () => {}, () => { scheduleNextShoot(g, i); });
+          }
+        }, pause);
+      }
+
+      // sends one photographer's shoot all the way through: low-res to
+      // the editor (with video following alongside), high-res streaming
+      // to the studio while editing happens, then delivery to that
+      // photographer's client. Calls onLowResArrived once the low-res
+      // lands, and onDelivered once the whole thing has finished -
+      // shared by both the initial crowd round and every repeat round
+      // after it.
+      function sendOneShoot(g, i, onLowResArrived, onDelivered) {
+        fireBatch(g.node, photoEditor, { count: 6, travel: 1000, spread: 250, color: '#7a6ee6', onDone: () => {
+          onLowResArrived();
+
+          // the editor can work on several shoots at once (an editing
+          // house, not a single editor) - so a shoot starts being
+          // edited the instant its own low-res lands, without waiting
+          // for whichever other shoots are already in progress to
+          // finish first
+          const destination = i === 0
+            ? { node: client, group: clientGroup, label: null, isOriginal: true }
+            : (() => {
+                const scattered = scatteredClientGroups[i - 1];
+                return { node: scattered.node, group: scattered.el, label: scattered.label, isOriginal: false };
+              })();
+          startEditing([g], true, onDelivered, [destination], 1800, 1200, 'Photographer ' + (i + 1));
+        }});
+        fireBatch(g.node, videoEditor, { count: 4, travel: 1600, spread: 350, color: '#5B3FD6' });
+      }
+
+      // creates one small progress-bar row inside the shared editor
+      // panel - each concurrently-edited shoot gets its own row, added
+      // when its editing starts and removed once it's hand off to
+      // delivery, so several shoots can visibly be "in the editor" at
+      // the same time rather than sharing one single bar
+      function createEditorRow(label) {
+        const row = document.createElement('div');
+        row.className = 'hiw-editor-row';
+        row.innerHTML = `
+          <div class="hiw-editor-row-label">${label}</div>
+          <div class="hiw-editor-row-track"><div class="hiw-editor-row-fill"></div></div>
+          <div class="hiw-editor-row-pct">0%</div>
+        `;
+        editorRows.appendChild(row);
+        return {
+          el: row,
+          fill: row.querySelector('.hiw-editor-row-fill'),
+          pct: row.querySelector('.hiw-editor-row-pct'),
+        };
+      }
+
+      // shared editing pass - runs once per shoot. Several of these can
+      // be active at the same time (an editing house with more than one
+      // editor working in parallel), each with its own row in the
+      // shared panel, its own high-res stream, and its own delivery -
+      // no shoot has to wait for another one to finish first.
+      // sendHiRes controls whether this function fires the high-res
+      // transfer itself, or whether that's already been sent separately
+      // (as it is for the solo photographer, whose high-res transfer is
+      // the dedicated "4x slower" demonstration in stage 3 above).
+      function startEditing(group, sendHiRes, onComplete, destinations, editDuration, deliveryTravel, rowLabel) {
+        const EDIT_DURATION = editDuration || 5000; // solo demo defaults to a slow, deliberate 5s; the crowd queue passes its own faster pace
+        const editStart = performance.now();
+        editorPanel.classList.add('show');
+        const row = createEditorRow(rowLabel || 'Editing');
+
+        let hiArrived = group.length; // assume already arrived unless sendHiRes says otherwise
+        if (sendHiRes) {
+          hiArrived = 0;
+          hiResPanel.classList.add('show');
+          // high-res streams from this group to the studio CONSTANTLY
+          // throughout the editing window - many small, closely-spaced
+          // waves rather than a few widely-spaced ones, so particles are
+          // essentially always visible in transit rather than arriving
+          // in a few visible pulses. Wave count scales down for smaller
+          // groups (a single photographer in the queue doesn't need the
+          // same density as six sending at once) so the stream still
+          // reads as one person's files, not an implausible flood.
+          const HI_RES_WAVE_COUNT = group.length > 1 ? 12 : 5;
+          const HI_RES_WAVE_TRAVEL = 1400;
+          const HI_RES_WAVE_INTERVAL = EDIT_DURATION / HI_RES_WAVE_COUNT;
+
+          function launchHiResWave(isLastWave) {
+            // photographers within this wave are staggered slightly too,
+            // rather than all departing for the studio in the same
+            // instant - reads as individual people sending at their own
+            // pace even within one wave of the ongoing stream
+            const WITHIN_WAVE_STAGGER = 60;
+            group.forEach((g, i) => {
+              setTimeout(() => {
+                fireBatch(g.node, studio, { count: 2, travel: HI_RES_WAVE_TRAVEL, spread: 200, color: '#42708F', onDone: () => {
+                  if (isLastWave) {
+                    hiArrived++;
+                    if (hiArrived >= group.length) hiResPanel.classList.remove('show');
+                  }
+                }});
+              }, i * WITHIN_WAVE_STAGGER);
+            });
+          }
+          for (let w = 0; w < HI_RES_WAVE_COUNT; w++) {
+            const isLastWave = w === HI_RES_WAVE_COUNT - 1;
+            setTimeout(() => launchHiResWave(isLastWave), w * HI_RES_WAVE_INTERVAL);
+          }
+        }
+
+        function tickEdit(ts) {
+          const t = Math.min(1, (ts - editStart) / EDIT_DURATION);
+          row.fill.style.width = (t * 100) + '%';
+          row.pct.textContent = Math.round(t * 100) + '%';
+          if (t < 1) {
+            requestAnimationFrame(tickEdit);
+          } else {
+            // editing finished - wait for high-res to have fully arrived
+            // too before applying edits and sending to the client
+            waitForHiRes();
+          }
+        }
+        requestAnimationFrame(tickEdit);
+
+        function waitForHiRes() {
+          if (hiArrived >= group.length) {
+            applyEditsAndDeliver(onComplete, destinations, deliveryTravel, row);
+          } else {
+            setTimeout(waitForHiRes, 150);
+          }
+        }
+      }
+
+      // fires the delivery "impact" treatment (burst ring, bounce, bold
+      // label) for one specific destination node - shared by both the
+      // single-client solo delivery and the multi-client crowd delivery
+      function fireDeliveryImpact(destNode, destGroup) {
+        const burst = document.createElementNS(svgNS, 'circle');
+        burst.setAttribute('cx', destNode.x);
+        burst.setAttribute('cy', destNode.y);
+        burst.setAttribute('r', 36);
+        burst.setAttribute('class', 'hiw-delivery-burst');
+        clientSeparatorLayer.appendChild(burst);
+        requestAnimationFrame(() => { burst.classList.add('fire'); });
+
+        const nodeCircle = destGroup.querySelector('circle:nth-child(2)');
+        nodeCircle.classList.remove('hiw-client-bounce');
+        void nodeCircle.getBBox(); // restart the CSS animation
+        nodeCircle.classList.add('hiw-client-bounce');
+      }
+
+      function applyEditsAndDeliver(onComplete, destinations, deliveryTravel, row) {
+        // destinations defaults to the single original client, for the
+        // solo photographer's delivery. The crowd pass instead passes
+        // the scattered per-photographer client list, so each shoot
+        // visibly goes to its own new client rather than all funneling
+        // into the same node.
+        const dests = destinations || [{ node: client, group: clientGroup, label: null, isOriginal: true }];
+        // the solo demo travels slowly and deliberately (2200ms/leg) so
+        // it's easy to follow the first time; the crowd queue moves
+        // faster so six sequential individual deliveries don't drag out
+        const travel = deliveryTravel || 2200;
+
+        row.pct.textContent = 'Applying edits...';
+        row.fill.style.background = 'linear-gradient(90deg, #3fd48a, var(--cyan))';
+
+        setTimeout(() => {
+          // two distinct legs so the journey is easy to actually follow:
+          // the finished edit first travels from the editor back to the
+          // studio, then - as a separate, visible step - the studio
+          // sends the completed shoot on to the client(s)
+          fireBatch(photoEditor, studio, { count: 10, travel: travel, spread: 400, color: '#3fd48a', onDone: () => {
+            let arrivedCount = 0;
+
+            // clients each receive their delivery at a different moment
+            // too - staggered departures from the studio rather than
+            // every shoot arriving in the same instant
+            const DELIVERY_STAGGER = 260;
+            dests.forEach((dest, i) => {
+              setTimeout(() => {
+                fireBatch(studio, dest.node, { count: 12, travel: travel, spread: 400, color: '#3fd48a', onDone: () => {
+                  arrivedCount++;
+                  fireDeliveryImpact(dest.node, dest.group);
+
+                  if (arrivedCount === dests.length) {
+                    row.pct.textContent = 'Delivered';
+                    // this shoot is done - its row leaves the panel, so
+                    // whatever other rows are still in progress get to
+                    // keep the remaining space to themselves
+                    row.el.style.transition = 'opacity .3s ease';
+                    row.el.style.opacity = '0';
+                    setTimeout(() => row.el.remove(), 300);
+                    if (editorRows.children.length === 0) editorPanel.classList.remove('show');
+
+                    // the bold "Delivered!" label only makes sense
+                    // pinned to one spot - show it on the LAST
+                    // destination to actually receive its delivery,
+                    // since that's the moment this whole round
+                    // genuinely finishes
+                    const labelTarget = dest.node;
+                    const deliveredLabel = document.getElementById('hiw-delivered-label-instance');
+                    if (deliveredLabel) deliveredLabel.remove();
+                    const newLabel = document.createElement('div');
+                    newLabel.id = 'hiw-delivered-label-instance';
+                    newLabel.className = 'hiw-delivered-label';
+                    newLabel.textContent = 'Delivered!';
+                    stage.appendChild(newLabel);
+                    positionOverlay(newLabel, labelTarget, -50, 34);
+                    requestAnimationFrame(() => { newLabel.classList.add('show'); });
+
+                    // the sticky how-it-works section holds this
+                    // finished state in place as the user keeps
+                    // scrolling; the summary section that follows it in
+                    // normal document flow reveals itself via the
+                    // site's standard .reveal scroll observer, no
+                    // manual trigger needed here.
+                    // onComplete itself decides whether to show the
+                    // "behind the scenes" beat (only once, on the first
+                    // full round) - this just hands off to it directly
+                    // rather than showing the beat unconditionally on
+                    // every single delivery
+                    if (onComplete) {
+                      setTimeout(() => {
+                        newLabel.classList.remove('show');
+                        onComplete();
+                      }, 1300);
+                    }
+                  }
+                }});
+              }, i * DELIVERY_STAGGER);
+            });
+          }});
+        }, 900);
+      }
+
+      // a brief, prominent text beat shown right after the solo
+      // photographer's shoot has fully delivered, and before the rest of
+      // the crowd appears - makes the "no manual work, much faster than
+      // uploading the whole shoot" point explicitly, at the exact moment
+      // it's most relevant
+      function showBehindTheScenesBeat(onDone) {
+        const beat = document.createElement('div');
+        beat.className = 'hiw-beat';
+        beat.innerHTML = `
+          <div class="hiw-beat-title">All of this happens in the background</div>
+          <div class="hiw-beat-text">No manual uploads, no waiting - this is dramatically faster than uploading the whole shoot and waiting for the editor to even start.</div>
+        `;
+        stage.appendChild(beat);
+        requestAnimationFrame(() => { beat.classList.add('show'); });
+
+        setTimeout(() => {
+          beat.classList.remove('show');
+          setTimeout(() => {
+            beat.remove();
+            onDone();
+          }, 400);
+        }, 2600);
+      }
+    }
+  })();
+
+  (function initNetwork() {
+    const svg = document.getElementById('network-svg');
+    if (!svg) return;
+
+    const W = 900, H = 620;
+    const CENTER = { x: W / 2, y: H / 2 };
+
+    // 3 studios arranged in a tight inner triangle near center
+    const studios = [
+      { id: 's1', name: 'Fernwood Studio',  x: 450, y: 230, icon: '🏢' },
+      { id: 's2', name: 'Lumen & Co.',      x: 330, y: 400, icon: '🏢' },
+      { id: 's3', name: 'Harborlight Studio', x: 570, y: 400, icon: '🏢' },
+    ];
+
+    // 7 photographers, each placed on a ring around the studios. A larger
+    // pool of candidate ring positions exists than there are photographers,
+    // so each time a photographer fades back in it can reappear at a
+    // different point on the ring rather than always the same fixed spot.
+    const photoCount = 7;
+    const ringRadius = 270;
+    const POSITION_SLOTS = 14; // more slots than photographers, so relocations are visible
+    function ringPosition(slotIndex) {
+      const angle = (Math.PI * 2 * slotIndex) / POSITION_SLOTS - Math.PI / 2;
+      return {
+        x: CENTER.x + Math.cos(angle) * ringRadius,
+        y: CENTER.y + Math.sin(angle) * ringRadius * 0.92,
+      };
+    }
+
+    const photographers = [];
+    for (let i = 0; i < photoCount; i++) {
+      // spread initial slots evenly across the pool
+      const initialSlot = Math.floor((i / photoCount) * POSITION_SLOTS);
+      const pos = ringPosition(initialSlot);
+      photographers.push({
+        id: 'p' + i,
+        name: 'Photographer ' + (i + 1),
+        x: pos.x,
+        y: pos.y,
+        slot: initialSlot,
+        icon: '📷'
+      });
+    }
+
+    // connections: every photographer links to 2 studios (photographers
+    // regularly upload to more than one studio), so the crisscrossing
+    // pattern is dense and obvious. Deterministic, not random, so the
+    // layout is stable on every load.
+    const connectionPlan = [
+      ['p0', ['s1', 's2']],
+      ['p1', ['s1', 's3']],
+      ['p2', ['s3', 's1']],
+      ['p3', ['s3', 's2']],
+      ['p4', ['s2', 's3']],
+      ['p5', ['s2', 's1']],
+      ['p6', ['s1', 's2']],
+    ];
+
+    const connections = [];
+    connectionPlan.forEach(([pid, studioIds]) => {
+      const p = photographers.find(ph => ph.id === pid);
+      studioIds.forEach(sid => {
+        const s = studios.find(st => st.id === sid);
+        connections.push({ from: p, to: s });
+      });
+    });
+
+    // straight diagonal paths: each connection travels directly from
+    // photographer to studio in a single line (no elbow/turn).
+    connections.forEach(c => {
+      c.path = [
+        { x: c.from.x, y: c.from.y },
+        { x: c.to.x,   y: c.to.y   },
+      ];
+      c.totalLength = Math.hypot(c.to.x - c.from.x, c.to.y - c.from.y);
+      c.segLengths = [c.totalLength];
+    });
+
+    // returns {x,y} at fraction t (0-1) along a path, moving at constant
+    // speed across all segments combined (supports both straight lines
+    // and multi-segment paths)
+    function pointOnPath(c, t) {
+      let dist = t * c.totalLength;
+      for (let i = 0; i < c.segLengths.length; i++) {
+        const segLen = c.segLengths[i];
+        if (dist <= segLen || i === c.segLengths.length - 1) {
+          const segT = segLen === 0 ? 0 : dist / segLen;
+          const a = c.path[i], b = c.path[i + 1];
+          return { x: a.x + (b.x - a.x) * segT, y: a.y + (b.y - a.y) * segT };
+        }
+        dist -= segLen;
+      }
+      return c.path[c.path.length - 1];
+    }
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const lineLayer = document.getElementById('connection-lines');
+    const pulseLayer = document.getElementById('pulse-layer');
+    const studioLayer = document.getElementById('studio-nodes');
+    const photoLayer = document.getElementById('photographer-nodes');
+
+    // draw connection lines as straight polylines - each line element is
+    // stored on its connection so it can be redrawn if the photographer
+    // end relocates. Lines start fully undrawn (dash offset = full length)
+    // and animate in via stroke-dashoffset each time their photographer
+    // becomes active, rather than being permanently visible.
+    connections.forEach((c) => {
+      const points = c.path.map(pt => `${pt.x},${pt.y}`).join(' ');
+      const line = document.createElementNS(svgNS, 'polyline');
+      line.setAttribute('points', points);
+      line.setAttribute('class', 'net-line');
+      line.style.strokeDasharray = c.totalLength;
+      line.style.strokeDashoffset = c.totalLength;
+      lineLayer.appendChild(line);
+      c.lineEl = line;
+      c.lineDrawnIn = false;
+    });
+
+    // draw studio nodes (larger, cyan)
+    studios.forEach(s => {
+      const g = document.createElementNS(svgNS, 'g');
+
+      const glow = document.createElementNS(svgNS, 'circle');
+      glow.setAttribute('cx', s.x); glow.setAttribute('cy', s.y);
+      glow.setAttribute('r', 34);
+      glow.setAttribute('fill', 'url(#nodeGlowStudio)');
+      g.appendChild(glow);
+
+      const circle = document.createElementNS(svgNS, 'circle');
+      circle.setAttribute('cx', s.x); circle.setAttribute('cy', s.y);
+      circle.setAttribute('r', 20);
+      circle.setAttribute('class', 'net-node-studio');
+      g.appendChild(circle);
+
+      const icon = document.createElementNS(svgNS, 'text');
+      icon.setAttribute('x', s.x); icon.setAttribute('y', s.y);
+      icon.setAttribute('class', 'net-node-icon');
+      icon.textContent = s.icon;
+      g.appendChild(icon);
+
+      const label = document.createElementNS(svgNS, 'text');
+      label.setAttribute('x', s.x); label.setAttribute('y', s.y + 38);
+      label.setAttribute('class', 'net-node-label studio-label');
+      label.textContent = s.name;
+      g.appendChild(label);
+
+      studioLayer.appendChild(g);
+    });
+
+    // draw photographer nodes (smaller, indigo) - visibility is tied
+    // directly to upload activity: a photographer fades in and its
+    // connection lines draw themselves in right as a batch of photos
+    // starts departing, stays visible for the whole transfer, and only
+    // fades out once every one of its connections is fully idle. This
+    // means a photographer is never hidden while actively uploading.
+    const photoNodeGroups = [];
+    photographers.forEach((p, pi) => {
+      const g = document.createElementNS(svgNS, 'g');
+      g.style.opacity = 0;
+
+      const glow = document.createElementNS(svgNS, 'circle');
+      glow.setAttribute('cx', p.x); glow.setAttribute('cy', p.y);
+      glow.setAttribute('r', 24);
+      glow.setAttribute('fill', 'url(#nodeGlowPhoto)');
+      g.appendChild(glow);
+
+      const circle = document.createElementNS(svgNS, 'circle');
+      circle.setAttribute('cx', p.x); circle.setAttribute('cy', p.y);
+      circle.setAttribute('r', 13);
+      circle.setAttribute('class', 'net-node-photo');
+      g.appendChild(circle);
+
+      const icon = document.createElementNS(svgNS, 'text');
+      icon.setAttribute('x', p.x); icon.setAttribute('y', p.y);
+      icon.setAttribute('class', 'net-node-icon');
+      icon.setAttribute('font-size', '11');
+      icon.textContent = p.icon;
+      g.appendChild(icon);
+
+      photoLayer.appendChild(g);
+
+      // this photographer's own connections, so relocating it can update
+      // the lines and particle paths that originate from it, and so its
+      // visibility can be driven by whether any of them are active
+      const ownConnections = connections.filter(c => c.from === p);
+
+      photoNodeGroups.push({
+        el: g,
+        glow, circle, icon,
+        photographer: p,
+        ownConnections,
+        fadeMs: 450,
+        isVisible: false,     // current on/off state, drives transitions
+        visibleSince: 0,      // elapsed time this node last became visible
+        hiddenSince: 0,       // elapsed time this node last became hidden
+      });
+    });
+
+    // moves a photographer to a new ring slot (different from its current
+    // one), then updates its node position and every connection line/path
+    // that starts from it - only called while the node is fully hidden,
+    // so the relocation itself is never visible, only the new location
+    // once it fades back in
+    function relocatePhotographer(group) {
+      const p = group.photographer;
+      let newSlot;
+      do {
+        newSlot = Math.floor(Math.random() * POSITION_SLOTS);
+      } while (newSlot === p.slot);
+      p.slot = newSlot;
+      const pos = ringPosition(newSlot);
+      p.x = pos.x;
+      p.y = pos.y;
+
+      group.glow.setAttribute('cx', p.x); group.glow.setAttribute('cy', p.y);
+      group.circle.setAttribute('cx', p.x); group.circle.setAttribute('cy', p.y);
+      group.icon.setAttribute('x', p.x); group.icon.setAttribute('y', p.y);
+
+      group.ownConnections.forEach(c => {
+        c.path[0] = { x: p.x, y: p.y };
+        c.totalLength = Math.hypot(c.path[1].x - p.x, c.path[1].y - p.y);
+        c.segLengths = [c.totalLength];
+        c.lineEl.setAttribute('points', `${p.x},${p.y} ${c.path[1].x},${c.path[1].y}`);
+        // reset the line's draw-in animation so it's ready to redraw from
+        // scratch next time this photographer becomes active
+        c.lineEl.style.strokeDasharray = c.totalLength;
+        c.lineEl.style.strokeDashoffset = c.totalLength;
+        c.lineDrawnIn = false;
+      });
+    }
+
+    // true if any of this photographer's connections currently have a
+    // batch of photos mid-transfer (from first departure to last arrival).
+    // Each connection only gets its turn within the photographer's shared
+    // cycle (see turnStart below), so at most one of a photographer's
+    // connections is ever active at once.
+    function isUploading(group, elapsed) {
+      for (const c of group.ownConnections) {
+        if (isConnectionActive(c, elapsed)) return true;
+      }
+      return false;
+    }
+
+    // true if THIS SPECIFIC connection currently has a batch mid-transfer
+    // - a photographer has two studio connections but (per the turn-based
+    // schedule below) only ever sends to one of them at a time, so this
+    // is what decides which single line should actually be drawn in
+    function isConnectionActive(c, elapsed) {
+      const cycleElapsed = (elapsed + c.cycleOffset) % c.cycleLength;
+      const localElapsed = cycleElapsed - c.turnStart;
+      return localElapsed >= 0 && localElapsed < DEPART_SPREAD + TRAVEL_DURATION;
+    }
+
+    // particle "photos": each connection sends a batch of dots that all
+    // depart together (with a light stagger so it feels organic rather
+    // than mechanical), travel once from photographer to studio, then
+    // hold at the studio until the whole network's cycle finishes. After
+    // a short pause, every connection's batch departs again together -
+    // the animation has a clear start and finish each cycle rather than
+    // looping continuously with no rhythm.
+    // total time for one full batch to make the trip, from the first photo
+    // leaving to the last photo landing - four seconds, matching a slow,
+    // readable transfer
+    const BATCH_TRANSFER_TIME = 4000;  // ms, first departure to last arrival
+    const TRAVEL_DURATION = 2500;      // ms for a single photo's own journey
+    const DEPART_SPREAD = BATCH_TRANSFER_TIME - TRAVEL_DURATION; // ms window over which the batch departs
+    const PHOTOS_PER_BATCH = 14;       // reduced for performance - large particle counts (60+ per connection) were making the animation heavy on lower-end machines
+    const STUDIO_SWITCH_DELAY = 2600;  // ms pause after finishing one studio before starting the next - a photographer sends one shoot, then after a delay sends another to a different studio
+    const CYCLE_PAUSE = 1800;          // ms pause once a photographer has cycled through all of its studios, before starting over from the first
+
+    // "gravity" easing: particles travel fast for most of the trip and
+    // slow sharply as they approach the studio. Combined with evenly-
+    // spaced departure times, this makes particles that are close in time
+    // spread apart in space early on, then visibly pull together and
+    // converge right as they arrive - gravity pulling toward the studio,
+    // not the midpoint.
+    function easeGravity(t) {
+      return 1 - Math.pow(1 - t, 2.2);
+    }
+
+    // a photographer only sends to one studio at a time (they upload a
+    // shoot on site, then some time later may send a different shoot to
+    // another studio) - so a photographer's connections take turns within
+    // one shared sequential cycle, rather than each connection running on
+    // its own fully independent clock. CYCLE_LENGTH is per-photographer:
+    // one full pass through all of that photographer's studios, in turn.
+    photographers.forEach((p, pi) => {
+      const ownConns = connections.filter(c => c.from === p);
+      const cycleLength = ownConns.length * (BATCH_TRANSFER_TIME + STUDIO_SWITCH_DELAY) - STUDIO_SWITCH_DELAY + CYCLE_PAUSE;
+      // stagger each photographer's cycle so they aren't all sending at once
+      const cycleOffset = (pi * 3719 + (pi * pi) * 211) % cycleLength;
+      ownConns.forEach((c, idx) => {
+        c.cycleLength = cycleLength;
+        c.cycleOffset = cycleOffset;
+        // this connection's turn starts after the previous studio's
+        // transfer (and switch delay) has finished
+        c.turnStart = idx * (BATCH_TRANSFER_TIME + STUDIO_SWITCH_DELAY);
+      });
+    });
+
+    const particles = [];
+    connections.forEach((c) => {
+      for (let s = 0; s < PHOTOS_PER_BATCH; s++) {
+        const dot = document.createElementNS(svgNS, 'circle');
+        dot.setAttribute('r', 1.6);
+        dot.setAttribute('fill', '#34C1C9');
+        dot.setAttribute('class', 'net-pulse');
+        dot.setAttribute('opacity', 0);
+        pulseLayer.appendChild(dot);
+        particles.push({
+          el: dot,
+          conn: c,
+          // photos leave steadily across the full departure window, with a
+          // little jitter so it reads as an organic trickle rather than a
+          // metronome
+          departAt: (s / PHOTOS_PER_BATCH) * DEPART_SPREAD + (s % 4) * 30,
+          visible: false,
+        });
+      }
+    });
+
+    let start = null;
+    // starts false, not true - the IntersectionObserver's first callback
+    // fires asynchronously, so defaulting to true would let the network
+    // animation begin counting elapsed time immediately on page load even
+    // before the user has scrolled anywhere near it
+    let networkVisible = false;
+    const networkObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => { networkVisible = entry.isIntersecting; });
+    }, { threshold: 0.01 });
+    networkObserver.observe(svg);
+
+    function animate(ts) {
+      // skip all particle work while the section is scrolled out of view -
+      // this frees up frame budget for other animations running elsewhere
+      // on the page, which is the main fix for the periodic freezes
+      if (!networkVisible) {
+        start = null; // resets the clock so particles resume from the start on return
+        requestAnimationFrame(animate);
+        return;
+      }
+
+      if (!start) start = ts;
+      const elapsed = ts - start;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const c = p.conn;
+        const cycleElapsed = (elapsed + c.cycleOffset) % c.cycleLength;
+        const localElapsed = cycleElapsed - c.turnStart - p.departAt;
+
+        // skip all position/DOM work for particles that aren't currently
+        // in flight - with a few hundred particles on screen, doing the
+        // path-length math for idle ones every frame is what causes the
+        // animation to feel like it stutters once many are active at once
+        if (localElapsed < 0 || localElapsed >= TRAVEL_DURATION) {
+          if (p.visible) {
+            p.el.setAttribute('opacity', 0);
+            p.visible = false;
+          }
+          continue;
+        }
+
+        const rawT = localElapsed / TRAVEL_DURATION; // 0..1, linear time
+        const t = easeGravity(rawT);                 // 0..1, gravity-eased position
+        const pos = pointOnPath(p.conn, t);
+        p.el.setAttribute('cx', pos.x);
+        p.el.setAttribute('cy', pos.y);
+        // quick fade in on departure, quick fade out on arrival
+        const fade = Math.min(1, Math.min(rawT, 1 - rawT) * 10);
+        p.el.setAttribute('opacity', 0.3 + fade * 0.7);
+        p.visible = true;
+      }
+
+      // photographer visibility is driven directly by upload activity: a
+      // photographer fades in (and its lines draw themselves in) the
+      // moment any of its connections starts a transfer, stays visible
+      // for the whole transfer, and only fades out once every one of its
+      // connections has gone fully idle - so it's never hidden mid-upload.
+      for (let i = 0; i < photoNodeGroups.length; i++) {
+        const g = photoNodeGroups[i];
+        const uploading = isUploading(g, elapsed);
+
+        if (uploading && !g.isVisible) {
+          // transitioning to active: fade in the node
+          g.isVisible = true;
+          g.visibleSince = elapsed;
+          g.el.style.transition = `opacity ${g.fadeMs}ms ease`;
+          g.el.style.opacity = 1;
+        } else if (!uploading && g.isVisible) {
+          // transitioning to idle: fade out, then relocate once fully
+          // hidden so it reappears somewhere new next time
+          g.isVisible = false;
+          g.hiddenSince = elapsed;
+          g.el.style.transition = `opacity ${g.fadeMs}ms ease`;
+          g.el.style.opacity = 0;
+        }
+
+        // each connection's line is drawn in or out based on whether
+        // THAT connection specifically is transferring right now - a
+        // photographer has two studio connections but only ever sends
+        // to one at a time, so the other one's line must stay hidden
+        // rather than animating in alongside it toward a studio it
+        // isn't actually sending anything to
+        g.ownConnections.forEach(c => {
+          const active = isConnectionActive(c, elapsed);
+          if (active && !c.lineDrawnIn) {
+            c.lineDrawnIn = true;
+            c.lineEl.style.strokeDashoffset = '0';
+          } else if (!active && c.lineDrawnIn) {
+            c.lineDrawnIn = false;
+            c.lineEl.style.strokeDashoffset = c.totalLength;
+          }
+        });
+
+        if (!g.isVisible && elapsed - g.hiddenSince >= g.fadeMs) {
+          relocatePhotographer(g);
+          // push hiddenSince far into the past so this only fires once
+          // per hidden phase, not every frame while idle
+          g.hiddenSince = -Infinity;
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  })();
+
+  // ---------- Speed comparison animation (Shootflow vs traditional) ----------
+  // Two independent, continuously-looping, time-based animations running
+  // side by side. Shootflow: low-res leads and finishes early; full-res
+  // and the editor's progress are timed to reach 100% together, so the
+  // editor is never left waiting on files and files never sit waiting on
+  // an idle editor. Traditional: a single slow copy+upload phase, roughly
+  // 5x the total duration of the whole Shootflow run, with the editor
+  // shown idle the entire time since nothing is usable until it's all done.
+
+  (function initSpeedCompare() {
+    const panel = document.getElementById('speed-compare');
+    if (!panel) return;
+    // observe the actual comparison grid (where the bars live), not the
+    // whole section including its heading text above - the full section
+    // is tall enough that "50% of it visible" was rarely achievable in
+    // normal scrolling, which is why the bars stopped starting at all
+    const observeTarget = panel.querySelector('.compare-grid') || panel;
+
+    function fmtTime(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return m + ':' + String(s).padStart(2, '0');
+    }
+
+    // starts false, not true - the IntersectionObserver's first callback
+    // fires asynchronously, so defaulting to true would let the animation
+    // begin counting elapsed time immediately on page load even if the
+    // panel is still off-screen below the fold. Starting false means the
+    // loop waits for a real "is this visible" answer before the low-res
+    // bar (or anything else in this panel) starts moving.
+    let panelVisible = false;
+    // rootMargin shrinks the effective viewport to a centered band, so
+    // this only counts as "visible" once the grid is genuinely in the
+    // middle of the screen - more reliable for a tall element than a
+    // flat area-based threshold, which can be difficult or impossible
+    // to satisfy if the element is taller than the viewport itself
+    const compareObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => { panelVisible = entry.isIntersecting; });
+    }, { threshold: 0.01, rootMargin: '-20% 0px -20% 0px' });
+    compareObserver.observe(observeTarget);
+
+    // ----- Traditional timeline (ms) -----
+    // The original method has no card-copy step of its own to show - the
+    // "copy" and "upload" are the same single manual transfer of the full-
+    // resolution originals, and it advances at a fixed, deliberately slow
+    // pace: 1% every 2 seconds, so the full upload takes 200 seconds.
+    const TRAD_MS_PER_PERCENT = 2000;
+    const TRAD_UPLOAD_DURATION = TRAD_MS_PER_PERCENT * 100; // 200,000ms = 200s
+
+    const tradUploadFill = document.getElementById('trad-upload-fill');
+    const tradUploadPct = document.getElementById('trad-upload-pct');
+    const tradWaitFill = document.getElementById('trad-wait-fill');
+    const tradWaitPct = document.getElementById('trad-wait-pct');
+    const tradElapsed = document.getElementById('trad-elapsed');
+    const tradFootnote = document.getElementById('trad-footnote');
+
+    let tradFinished = false;
+    let tradStart = null;
+    function runTraditional(ts) {
+      if (tradFinished) return; // finished - hold final state, no repeat
+
+      if (!panelVisible) {
+        tradStart = null;
+        requestAnimationFrame(runTraditional);
+        return;
+      }
+      if (!tradStart) tradStart = ts;
+      const elapsed = ts - tradStart;
+      const displayElapsed = Math.min(elapsed, TRAD_UPLOAD_DURATION);
+
+      tradElapsed.textContent = fmtTime(displayElapsed);
+
+      // linear: exactly 1% per TRAD_MS_PER_PERCENT ms, no easing - this is
+      // a manual transfer with no acceleration curve, just a flat crawl
+      const uploadPct = Math.min(100, Math.floor(displayElapsed / TRAD_MS_PER_PERCENT));
+      tradUploadFill.style.width = uploadPct + '%';
+      tradUploadPct.textContent = uploadPct + '%';
+
+      // editor stays fully idle the entire time - nothing is usable until
+      // the full shoot has finished uploading, so this bar has genuinely
+      // nothing to show and stays empty until the very end, when it snaps
+      // to full the moment the editor can finally start
+      const editorDone = displayElapsed >= TRAD_UPLOAD_DURATION - 50;
+      tradWaitFill.style.width = editorDone ? '100%' : '0%';
+      tradWaitFill.classList.toggle('ready', editorDone);
+      tradWaitPct.textContent = editorDone ? 'Can start now' : 'Idle';
+
+      if (elapsed >= TRAD_UPLOAD_DURATION) {
+        tradFinished = true;
+        tradFootnote.textContent = 'Shoot finished uploading - the editor is only starting now.';
+        return;
+      }
+
+      tradFootnote.textContent = "Editor can't start until the full shoot has finished uploading.";
+
+      requestAnimationFrame(runTraditional);
+    }
+    requestAnimationFrame(runTraditional);
+
+    // ----- Shootflow timeline (ms) -----
+    // Five stages in order: low-res proxy lands (editor can start), editor
+    // culls & edits the low-res set (finishes before full-res arrives),
+    // full-res photos sync to the studio (25% faster than the previous
+    // span), the editor re-applies their edits onto the full-res files
+    // once both the editing pass and the full-res transfer are done, and
+    // finally the studio receives the finished, edited high-res set - at
+    // which point the shoot is sent to the client.
+    const SF_LO_DURATION = 5000;       // low-res proxy upload
+    const SF_HI_START = 1200;          // full-res starts shortly after low-res begins
+    const SF_HI_DURATION = 44400 * 0.8; // full-res transfer span - 25% faster than the original baseline, plus a further 20% on top
+    const SF_HI_FINISH = SF_HI_START + SF_HI_DURATION;
+
+    const SF_EDIT_START = SF_LO_DURATION + 200; // editor starts culling just after low-res lands
+    const SF_EDIT_DURATION = 20000;             // editor culling & editing the low-res set - finishes well before full-res lands
+    const SF_EDIT_FINISH = SF_EDIT_START + SF_EDIT_DURATION;
+
+    // applying edits onto the high-res files can't start until both the
+    // editing pass is done AND the high-res files have actually arrived
+    const SF_APPLY_START = Math.max(SF_HI_FINISH, SF_EDIT_FINISH);
+    const SF_APPLY_DURATION = 1500; // editor applies edits to the high-res files - 1.5s
+    const SF_APPLY_FINISH = SF_APPLY_START + SF_APPLY_DURATION;
+
+    // "Sent to client" now fires the instant the apply-edits bar finishes -
+    // no extra hold - so there's no visible delay between the bar
+    // completing and its checkmark appearing
+    const SF_TOTAL = SF_APPLY_FINISH;
+
+    const sfLoFill = document.getElementById('cmp-lo-fill');
+    const sfLoPct = document.getElementById('cmp-lo-pct');
+    const sfHiFill = document.getElementById('cmp-hi-fill');
+    const sfHiPct = document.getElementById('cmp-hi-pct');
+    const sfEditFill = document.getElementById('cmp-edit-fill');
+    const sfEditPct = document.getElementById('cmp-edit-pct');
+    const sfApplyFill = document.getElementById('cmp-applyedits-fill');
+    const sfApplyPct = document.getElementById('cmp-applyedits-pct');
+    // "check-final-received" was removed - Sent to client is now the only
+    // checkmark for this stage of the run
+    const checkLoReady = document.getElementById('check-lo-ready');   // big checkmark: editor can start
+    const checkEditDone = document.getElementById('check-edit-done'); // big checkmark: sent to client
+    const cmpSavings = document.getElementById('cmp-savings');        // "5 hours saved" text
+    const sfElapsed = document.getElementById('sf-elapsed');
+    const checkVerify = document.getElementById('check-verify');
+    const checkRetry = document.getElementById('check-retry');
+    const checkNotify = document.getElementById('check-notify');
+    const cmpFootnote = document.getElementById('cmp-footnote');
+    const compareTagGood = document.querySelector('.compare-tag.good');
+
+    // progress moves at a constant rate for its whole duration - no
+    // deceleration curve near completion, so bars don't visibly slow down
+    // as they approach 100%
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+    // once a shoot finishes, it stays finished - no restart/loop. This
+    // mirrors the traditional panel's "no need to repeat" behavior: it's
+    // a single completed run, not an endless cycle.
+    let sfFinished = false;
+    let sfStart = null;
+    function runShootflow(ts) {
+      if (sfFinished) return; // animation has completed - hold final state, no more frames needed
+
+      if (!panelVisible) {
+        sfStart = null;
+        requestAnimationFrame(runShootflow);
+        return;
+      }
+      if (!sfStart) sfStart = ts;
+      const elapsed = ts - sfStart;
+      const displayElapsed = Math.min(elapsed, SF_TOTAL);
+
+      sfElapsed.textContent = fmtTime(displayElapsed);
+
+      const loT = clamp01(elapsed / SF_LO_DURATION);
+      sfLoFill.style.width = (loT * 100) + '%';
+      sfLoPct.textContent = Math.round(loT * 100) + '%';
+      // big checkmark: appears the moment low-res has fully landed, since
+      // that's the point the editor can actually start working
+      checkLoReady.classList.toggle('show', elapsed >= SF_LO_DURATION);
+
+      const editT = clamp01((elapsed - SF_EDIT_START) / SF_EDIT_DURATION);
+      sfEditFill.style.width = (editT * 100) + '%';
+      sfEditPct.textContent = elapsed < SF_EDIT_START ? 'Waiting for low-res' : Math.round(editT * 100) + '%';
+
+      const hiT = clamp01((elapsed - SF_HI_START) / SF_HI_DURATION);
+      sfHiFill.style.width = (hiT * 100) + '%';
+      sfHiPct.textContent = Math.round(hiT * 100) + '%';
+
+      const applyT = clamp01((elapsed - SF_APPLY_START) / SF_APPLY_DURATION);
+      sfApplyFill.style.width = (applyT * 100) + '%';
+      sfApplyPct.textContent = elapsed < SF_APPLY_START ? 'Waiting' : Math.round(applyT * 100) + '%';
+
+      // error-check indicators light up at specific moments in the run
+      checkVerify.classList.toggle('active', elapsed > 3000 && elapsed < SF_TOTAL);
+      checkVerify.classList.toggle('done', elapsed >= SF_TOTAL);
+
+      checkRetry.classList.toggle('active', elapsed > 6000);
+      document.getElementById('check-retry-text').textContent = elapsed > 6000
+        ? 'Retry queue - 0 failed, all verified'
+        : 'Retry queue - 0 failed';
+
+      checkNotify.classList.toggle('done', elapsed >= SF_TOTAL - 400);
+      checkNotify.classList.toggle('active', elapsed >= SF_TOTAL - 400);
+
+      if (elapsed >= SF_TOTAL) {
+        // shoot is fully finished - hold this final state permanently,
+        // no repeat
+        sfFinished = true;
+        checkEditDone.classList.add('show'); // big checkmark: sent to client
+        cmpSavings.classList.add('show');    // "5 hours saved" text
+        compareTagGood.textContent = 'Shootflow - shoot finished';
+        cmpFootnote.textContent = 'Shoot finished - sent to the client, fully edited.';
+        return;
+      }
+
+      cmpFootnote.textContent = 'Editing finishes before full-res even lands - no dead time on either side.';
+
+      requestAnimationFrame(runShootflow);
+    }
+    requestAnimationFrame(runShootflow);
+  })();
+
+  // ---------- Connection resume demo ----------
+  // A small, continuously-looping widget inside the "recovers from
+  // interruptions" feature card: an upload progress bar that climbs while
+  // "online", visibly freezes in place (not resets) while the connection
+  // is "offline", then resumes climbing from exactly where it stalled once
+  // back online - demonstrating that a dropped connection never loses
+  // progress. Runs on its own timeline, independent of scroll.
+  (function initConnectionDemo() {
+    const demo = document.getElementById('conn-demo');
+    if (!demo) return;
+
+    const dot = document.getElementById('conn-dot');
+    const label = document.getElementById('conn-label');
+    const fill = document.getElementById('conn-demo-fill');
+    const pct = document.getElementById('conn-demo-pct');
+
+    // a timeline of alternating online/offline segments (ms). Progress
+    // only advances during "online" segments; it holds flat during
+    // "offline" ones. The upload completes exactly at the end of the
+    // final (online) segment, so the demo never shows a disconnect after
+    // it's already finished.
+    const SEGMENTS = [
+      { online: true,  duration: 2200 },
+      { online: false, duration: 1400 },
+      { online: true,  duration: 1800 },
+      { online: false, duration: 900 },
+      { online: true,  duration: 2000 },
+    ];
+    const UPLOAD_DURATION = 2200 + 1800 + 2000; // sum of the online segments' durations - 100% lands exactly when the last segment ends
+    const RESTART_PAUSE = 1800; // ms pause once fully uploaded, before looping
+
+    let cycleLength = 0;
+    SEGMENTS.forEach(s => { cycleLength += s.duration; });
+    cycleLength += RESTART_PAUSE;
+
+    let demoVisible = false; // starts false - see the networkVisible comment above for why
+    const demoObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => { demoVisible = entry.isIntersecting; });
+    }, { threshold: 0.01 });
+    demoObserver.observe(demo);
+
+    let start = null;
+    function animate(ts) {
+      if (!demoVisible) {
+        start = null;
+        requestAnimationFrame(animate);
+        return;
+      }
+      if (!start) start = ts;
+      const cycleElapsed = (ts - start) % cycleLength;
+
+      // walk the segment timeline to find which segment we're in, and
+      // how much cumulative "online" time has elapsed up to this point
+      let segStart = 0;
+      let onlineSoFar = 0;
+      let currentSegment = null;
+      let segElapsed = 0;
+
+      for (const seg of SEGMENTS) {
+        if (cycleElapsed < segStart + seg.duration) {
+          currentSegment = seg;
+          segElapsed = cycleElapsed - segStart;
+          break;
+        }
+        if (seg.online) onlineSoFar += seg.duration;
+        segStart += seg.duration;
+      }
+
+      if (!currentSegment) {
+        // past all segments - in the post-upload restart pause
+        dot.classList.remove('offline');
+        label.textContent = 'Complete';
+        fill.classList.remove('stalled');
+        fill.style.width = '100%';
+        pct.textContent = '100%';
+        requestAnimationFrame(animate);
+        return;
+      }
+
+      // cumulative online time = time from fully-completed prior online
+      // segments, plus (if currently online) time elapsed within this one
+      let cumulativeOnline = onlineSoFar + (currentSegment.online ? segElapsed : 0);
+      cumulativeOnline = Math.min(cumulativeOnline, UPLOAD_DURATION);
+      const uploadPct = Math.round((cumulativeOnline / UPLOAD_DURATION) * 100);
+
+      dot.classList.toggle('offline', !currentSegment.online);
+      label.textContent = currentSegment.online ? 'Online' : 'Reconnecting...';
+      fill.classList.toggle('stalled', !currentSegment.online);
+      fill.style.width = uploadPct + '%';
+      pct.textContent = uploadPct + '%';
+
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  })();
+
+  // ---------- Notify demo (feature card 1) ----------
+  // A low-res file "arrives" and a notification bell pings, on a simple
+  // repeating loop - illustrating "editors are notified immediately."
+  (function initNotifyDemo() {
+    const demo = document.getElementById('notify-demo');
+    if (!demo) return;
+    const fileLabel = document.getElementById('notify-file-label');
+    const badge = document.getElementById('notify-badge');
+    const ping = document.getElementById('notify-ping');
+    const statusLabel = document.getElementById('notify-status-label');
+
+    const CYCLE = 3200;
+    const ARRIVE_AT = 1400; // ms into the cycle when the file "lands" and the notification fires
+
+    let visible = false; // starts false - waits for a confirmed on-screen reading before animating
+    const obs = new IntersectionObserver(es => es.forEach(e => visible = e.isIntersecting), { threshold: 0.01 });
+    obs.observe(demo);
+
+    let start = null;
+    let firedThisCycle = false;
+    function animate(ts) {
+      if (!visible) { start = null; requestAnimationFrame(animate); return; }
+      if (!start) start = ts;
+      const t = (ts - start) % CYCLE;
+
+      if (t < ARRIVE_AT) {
+        if (firedThisCycle) firedThisCycle = false; // reset for next cycle
+        statusLabel.textContent = 'Sending low-res proxy...';
+        badge.classList.remove('active');
+        fileLabel.style.opacity = 1 - (t / ARRIVE_AT) * 0.4;
+      } else {
+        if (!firedThisCycle) {
+          firedThisCycle = true;
+          ping.classList.remove('ping');
+          void ping.offsetWidth; // restart the CSS animation
+          ping.classList.add('ping');
+        }
+        statusLabel.textContent = 'Editor notified - ready to start';
+        badge.classList.add('active');
+        fileLabel.style.opacity = 0.6;
+      }
+
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  })();
+
+  // ---------- Verify demo (feature card 3) ----------
+  // A short checklist of files gets ticked off one at a time, then resets
+  // and repeats - illustrating "every file is checked after it lands."
+  (function initVerifyDemo() {
+    const list = document.getElementById('verify-demo-list');
+    if (!list) return;
+
+    const FILES = ['DSC_0412.NEF', 'DSC_0413.NEF', 'DSC_0414.NEF', 'C0044.MOV'];
+    const items = FILES.map(name => {
+      const row = document.createElement('div');
+      row.className = 'verify-demo-item';
+      row.innerHTML = '<span class="verify-demo-check">✓</span><span>' + name + '</span>';
+      list.appendChild(row);
+      return row;
+    });
+
+    const PER_ITEM = 550;
+    const HOLD = 1200; // pause once all are checked, before resetting
+    const CYCLE = items.length * PER_ITEM + HOLD;
+
+    let visible = false; // starts false - waits for a confirmed on-screen reading before animating
+    const obs = new IntersectionObserver(es => es.forEach(e => visible = e.isIntersecting), { threshold: 0.01 });
+    obs.observe(list);
+
+    let start = null;
+    function animate(ts) {
+      if (!visible) { start = null; requestAnimationFrame(animate); return; }
+      if (!start) start = ts;
+      const t = (ts - start) % CYCLE;
+
+      const checkedCount = Math.min(items.length, Math.floor(t / PER_ITEM) + (t < items.length * PER_ITEM ? 1 : items.length));
+      items.forEach((row, i) => {
+        row.classList.toggle('checked', i < checkedCount);
+      });
+
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  })();
+
+  // ---------- Notification channels demo (feature card 5) ----------
+  // Signal / WhatsApp / ntfy rows take turns: a message icon pops in with
+  // a bounce, then a "received" checkmark badge appears on top of it a
+  // moment later - illustrating a notification arriving and being seen.
+  (function initChannelDemo() {
+    const demo = document.getElementById('channel-demo');
+    if (!demo) return;
+
+    const ROWS = [
+      { row: document.getElementById('channel-row-signal'),   msg: document.getElementById('channel-msg-signal'),   text: 'low-res ready' },
+      { row: document.getElementById('channel-row-whatsapp'), msg: document.getElementById('channel-msg-whatsapp'), text: 'upload complete' },
+      { row: document.getElementById('channel-row-ntfy'),     msg: document.getElementById('channel-msg-ntfy'),     text: 'gallery ready' },
+    ];
+
+    const PER_CHANNEL = 1300;
+    const RECEIVED_DELAY = 550; // ms after the message icon pops in before the "received" checkmark appears
+    const CYCLE = ROWS.length * PER_CHANNEL;
+
+    let visible = false; // starts false - waits for a confirmed on-screen reading before animating
+    const obs = new IntersectionObserver(es => es.forEach(e => visible = e.isIntersecting), { threshold: 0.01 });
+    obs.observe(demo);
+
+    let start = null;
+    let lastActive = -1;
+    function animate(ts) {
+      if (!visible) { start = null; requestAnimationFrame(animate); return; }
+      if (!start) start = ts;
+      const t = (ts - start) % CYCLE;
+      const activeIndex = Math.floor(t / PER_CHANNEL);
+      const tWithinChannel = t - activeIndex * PER_CHANNEL;
+
+      if (activeIndex !== lastActive) {
+        lastActive = activeIndex;
+        ROWS.forEach((r, i) => {
+          const isActive = i === activeIndex;
+          r.row.classList.toggle('pinging', isActive);
+          r.row.classList.remove('received'); // reset - the checkmark re-appears on its own delay below
+          r.msg.textContent = isActive ? r.text : '';
+        });
+      }
+
+      // the active row's "received" checkmark appears once its own delay
+      // has passed within its time slot
+      const activeRow = ROWS[activeIndex];
+      if (activeRow) {
+        activeRow.row.classList.toggle('received', tWithinChannel >= RECEIVED_DELAY);
+      }
+
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  })();
+
+  // ---------- Live dashboard counters demo (feature card 6) ----------
+  // Two numbers count up smoothly then hold, then reset and count up
+  // again - illustrating a live-updating remote dashboard.
+  (function initDashDemo() {
+    const demo = document.getElementById('dash-demo');
+    if (!demo) return;
+    const activeEl = document.getElementById('dash-num-active');
+    const filesEl = document.getElementById('dash-num-files');
+
+    const COUNT_UP = 2200;
+    const HOLD = 1600;
+    const CYCLE = COUNT_UP + HOLD;
+    const ACTIVE_TARGET = 4;
+    const FILES_TARGET = 1247;
+
+    let visible = false; // starts false - waits for a confirmed on-screen reading before animating
+    const obs = new IntersectionObserver(es => es.forEach(e => visible = e.isIntersecting), { threshold: 0.01 });
+    obs.observe(demo);
+
+    let start = null;
+    function animate(ts) {
+      if (!visible) { start = null; requestAnimationFrame(animate); return; }
+      if (!start) start = ts;
+      const t = (ts - start) % CYCLE;
+      const frac = Math.min(1, t / COUNT_UP);
+
+      activeEl.textContent = Math.round(frac * ACTIVE_TARGET);
+      filesEl.textContent = Math.round(frac * FILES_TARGET).toLocaleString();
+
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  })();
+
+  // ---------- Hero stat animations ----------
+  // Three self-contained, continuously-looping visualizations that make
+  // the headline stats concrete rather than just showing static numbers:
+  // a traditional-vs-Shootflow speed bar comparison, a file visibly
+  // shrinking to illustrate compression, and a countdown clock ticking
+  // down from 5 minutes.
+  (function initStatAnimations() {
+    const strip = document.getElementById('stat-strip');
+    if (!strip) return;
+
+    let visible = false; // starts false - waits for a confirmed on-screen reading before animating
+    // threshold raised above the usual 0.01 used elsewhere: the stat
+    // strip sits inside the hero, which is already partly in view on
+    // load on many screens, so a low threshold would let it fire
+    // immediately rather than waiting until the user has genuinely
+    // scrolled to it. Lowered from 0.5 now that the strip holds 5 cards
+    // across two rows instead of 3 in one - the taller total area meant
+    // 50% visible was requiring the user to scroll much further down
+    // than actually necessary before the animation would start.
+    const obs = new IntersectionObserver(es => es.forEach(e => visible = e.isIntersecting), { threshold: 0.25 });
+    obs.observe(strip);
+
+    const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+    // ---- Stat 1: speed comparison bars ----
+    const tradBar = document.getElementById('speed-bar-trad');
+    const sfBar = document.getElementById('speed-bar-sf');
+    const speedNum = document.getElementById('stat-num-speed');
+    const SPEED_PCT_TARGET = 250; // matches the "250% faster" claim
+    // traditional bar represents the baseline (100%); Shootflow's bar
+    // length is proportional to being 250% faster, i.e. 3.5x the baseline
+    const TRAD_BAR_MAX = 40;  // % width representing the traditional baseline
+    const SF_BAR_MAX = TRAD_BAR_MAX * (1 + SPEED_PCT_TARGET / 100); // 140% of baseline width -> scaled below to fit the track
+
+    // ---- New stat: 1,500 raw files - 7h without Shootflow vs 2h with ----
+    const transferBarTrad = document.getElementById('transfer-bar-trad');
+    const transferBarSf = document.getElementById('transfer-bar-sf');
+    const TRANSFER_TRAD_MAX = 85; // "without" bar reads as the long baseline
+    const TRANSFER_SF_MAX = TRANSFER_TRAD_MAX * (2.5 / 7); // Shootflow takes 2.5 of the 7 hours - proportionally shorter
+
+    // ---- New stat: editing starts in ~20 min vs the full 7h upload ----
+    const editstartBarTrad = document.getElementById('editstart-bar-trad');
+    const editstartBarSf = document.getElementById('editstart-bar-sf');
+    const EDITSTART_TRAD_MAX = 85; // "without" bar reads as the long baseline (the full 7h/420min wait)
+    const EDITSTART_SF_MAX = EDITSTART_TRAD_MAX * (20 / 420); // 20 minutes of the 420-minute (7h) wait - a sliver by comparison
+
+    // ---- Stat 2: shrinking file box ----
+    const shrinkAfter = document.getElementById('shrink-after');
+    const shrinkNum = document.getElementById('stat-num-shrink');
+    const SHRINK_PCT_TARGET = 70; // "70% smaller"
+
+    // ---- Stat 3: countdown clock ----
+    const clockFill = document.getElementById('clock-fill');
+    const clockCenter = document.getElementById('clock-center');
+    const CLOCK_CIRC = 264;
+    const CLOCK_DURATION_MS = 15 * 60 * 1000; // the clock counts down a full 15:00, sped up to fit a short demo cycle
+    const CLOCK_DEMO_DURATION = 3800; // ms - how long the countdown takes to play out, once
+
+    // ---- Shared, one-time animation (no loop) ----
+    const GROW_DURATION = 1600;  // bars/box animate in over this long
+    let finished = false;
+    let start = null;
+    function animate(ts) {
+      if (finished) return; // played through once already - hold final state, no more frames needed
+
+      if (!visible) { start = null; requestAnimationFrame(animate); return; }
+      if (!start) start = ts;
+      const elapsed = ts - start;
+      const growT = easeOutCubic(clamp01(elapsed / GROW_DURATION));
+
+      // stat 1: bars grow together, Shootflow's reaching much further
+      tradBar.style.width = (growT * TRAD_BAR_MAX) + '%';
+      sfBar.style.width = (growT * Math.min(100, SF_BAR_MAX)) + '%';
+      speedNum.textContent = Math.round(growT * SPEED_PCT_TARGET) + '%';
+
+      // new stat: 1,500 raw files transfer time comparison
+      transferBarTrad.style.width = (growT * TRANSFER_TRAD_MAX) + '%';
+      transferBarSf.style.width = (growT * TRANSFER_SF_MAX) + '%';
+
+      // new stat: time until editing can start
+      editstartBarTrad.style.width = (growT * EDITSTART_TRAD_MAX) + '%';
+      editstartBarSf.style.width = (growT * EDITSTART_SF_MAX) + '%';
+
+      // stat 2: file box shrinks down to 30% of its original size
+      shrinkAfter.classList.toggle('shrunk', growT > 0.05);
+      shrinkNum.textContent = Math.round(growT * SHRINK_PCT_TARGET) + '%';
+
+      // stat 3: countdown clock ticks down from 5:00 to 0:00 once
+      const clockT = clamp01(elapsed / CLOCK_DEMO_DURATION);
+      const remainingMs = Math.max(0, CLOCK_DURATION_MS * (1 - clockT));
+      const mins = Math.floor(remainingMs / 60000);
+      const secs = Math.floor((remainingMs % 60000) / 1000);
+      clockCenter.textContent = mins + ':' + String(secs).padStart(2, '0');
+      clockFill.style.strokeDashoffset = CLOCK_CIRC * clockT;
+
+      if (elapsed >= CLOCK_DEMO_DURATION && elapsed >= GROW_DURATION) {
+        finished = true;
+        return;
+      }
+
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  })();
+
+  // ---------- Shoot stats section ----------
+  // A single example shoot's stats, animated once when scrolled into
+  // view: metric numbers count up, the two timeline graphs draw
+  // themselves in, and the editor-turnaround bar fills - all dummy data,
+  // not connected to anything real.
+  (function initShootStats() {
+    const panel = document.querySelector('.stats-panel');
+    if (!panel) return;
+
+    // ---- dummy data ----
+    const photoSeries = [
+      { t: '4:00pm', v: 11 }, { v: 45 }, { t: '4:30pm', v: 0 },
+      { v: 59 }, { t: '5:00pm', v: 74 }, { v: 125 },
+      { t: '5:30pm', v: 103 }, { v: 85 }, { t: '6:00pm', v: 177 },
+      { v: 95 }, { t: '6:30pm', v: 150 }, { v: 26 },
+      { t: '7:00pm', v: 11 }, { v: 30 }, { t: '7:30pm', v: 71 }, { v: 14 },
+    ];
+    const videoSeries = [
+      { t: '4:00pm', v: 2 }, { v: 22 }, { t: '4:30pm', v: 14 },
+      { v: 9 }, { t: '5:00pm', v: 19 }, { v: 6 },
+      { t: '5:30pm', v: 5 }, { v: 28 }, { t: '6:00pm', v: 13 },
+      { v: 11 }, { t: '6:30pm', v: 3 }, { v: 17 },
+      { t: '7:00pm', v: 1 }, { v: 0 }, { t: '7:30pm', v: 0 }, { v: 0 },
+    ];
+
+    const metrics = {
+      speed: 275,          // photos/hr
+      loresTime: 27,       // minutes
+      deliveredRate: 28,   // photos/hr
+      overall: 45,         // /100
+      uploadHours: 1, uploadMins: 45,
+      compressionPct: 82,
+      compressionFrom: 91.37, compressionTo: 16.63,
+      editorReadyMins: 27,
+      timeSavedHours: 9, timeSavedMins: 8,
+      turnaroundEditPct: 96.15, turnaroundEditLabel: '5h',
+      turnaroundSendPct: 3.85, turnaroundSendLabel: '12m',
+    };
+
+    // ---- graph geometry helpers ----
+    const GRAPH_W = 537, GRAPH_H = 130;
+    const PAD_L = 30, PAD_R = 10, PAD_TOP = 12, PAD_BOTTOM = 22;
+    const plotW = GRAPH_W - PAD_L - PAD_R;
+    const plotH = GRAPH_H - PAD_TOP - PAD_BOTTOM;
+
+    function buildPath(series) {
+      const maxV = Math.max(...series.map(p => p.v), 1);
+      const points = series.map((p, i) => {
+        const x = PAD_L + (i / (series.length - 1)) * plotW;
+        const y = PAD_TOP + plotH - (p.v / maxV) * plotH;
+        return { x, y, v: p.v, t: p.t };
+      });
+
+      // smooth-ish curve through the points using simple cubic segments
+      let line = `M${points[0].x},${points[0].y}`;
+      for (let i = 0; i < points.length - 1; i++) {
+        const a = points[i], b = points[i + 1];
+        const midX = (a.x + b.x) / 2;
+        line += ` C${midX},${a.y} ${midX},${b.y} ${b.x},${b.y}`;
+      }
+      const area = line + ` L${points[points.length - 1].x},${PAD_TOP + plotH} L${points[0].x},${PAD_TOP + plotH} Z`;
+      return { line, area, points, maxV };
+    }
+
+    function drawGraph(svgId, lineId, areaId, pointsGroupId, clipRectId, series, color) {
+      const svg = document.getElementById(svgId);
+      const linePath = document.getElementById(lineId);
+      const areaPath = document.getElementById(areaId);
+      const pointsGroup = document.getElementById(pointsGroupId);
+      const clipRect = document.getElementById(clipRectId);
+      const built = buildPath(series);
+
+      linePath.setAttribute('d', built.line);
+      areaPath.setAttribute('d', built.area);
+
+      // axis labels: max value at top, 0 at bottom
+      const axisMax = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      axisMax.setAttribute('x', PAD_L - 4); axisMax.setAttribute('y', PAD_TOP + 5);
+      axisMax.setAttribute('class', 'stats-graph-time-label'); axisMax.setAttribute('text-anchor', 'end');
+      axisMax.textContent = built.maxV;
+      svg.insertBefore(axisMax, svg.firstChild);
+      const axisZero = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      axisZero.setAttribute('x', PAD_L - 4); axisZero.setAttribute('y', PAD_TOP + plotH + 2);
+      axisZero.setAttribute('class', 'stats-graph-time-label'); axisZero.setAttribute('text-anchor', 'end');
+      axisZero.textContent = '0';
+      svg.insertBefore(axisZero, svg.firstChild);
+
+      built.points.forEach(p => {
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y);
+        dot.setAttribute('r', 2.6);
+        dot.setAttribute('class', 'stats-graph-point');
+        dot.style.stroke = color;
+        pointsGroup.appendChild(dot);
+
+        const valLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        valLabel.setAttribute('x', p.x); valLabel.setAttribute('y', p.y - 6);
+        valLabel.setAttribute('class', 'stats-graph-point-label');
+        valLabel.textContent = p.v;
+        pointsGroup.appendChild(valLabel);
+
+        if (p.t) {
+          const timeLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          timeLabel.setAttribute('x', p.x); timeLabel.setAttribute('y', GRAPH_H - 2);
+          timeLabel.setAttribute('class', 'stats-graph-time-label');
+          timeLabel.textContent = p.t;
+          pointsGroup.appendChild(timeLabel);
+        }
+      });
+
+      // measure the line's real length so the dash-offset draw-in
+      // animation is timed precisely regardless of the path's shape.
+      // getTotalLength() can occasionally return 0/NaN if called before
+      // the browser has laid out the freshly-set path data - forcing a
+      // synchronous reflow read first, and falling back to a generous
+      // estimate if the measurement still comes back invalid, avoids
+      // silently ending up with a 0-length dash array (which renders the
+      // line fully solid immediately, with no draw-in animation at all)
+      void linePath.getBBox();
+      let length = linePath.getTotalLength();
+      if (!length || !isFinite(length)) length = plotW * 2;
+      linePath.setAttribute('stroke-dasharray', length);
+      linePath.setAttribute('stroke-dashoffset', length);
+      linePath.style.strokeDasharray = length;
+      linePath.style.strokeDashoffset = length;
+      pointsGroup.style.opacity = 0;
+      // the clip rect starts at zero width, revealing the area fill
+      // from left to right in lockstep with the line's own left-to-right
+      // draw-in, rather than the area just fading in as a flat wash
+      clipRect.setAttribute('width', '0');
+      return { linePath, areaPath, pointsGroup, clipRect, length };
+    }
+
+    const photoGraph = drawGraph('stats-graph-photos', 'stats-photo-line', 'stats-photo-area', 'stats-photo-points', 'stats-photo-clip-rect', photoSeries, '#34C1C9');
+    const videoGraph = drawGraph('stats-graph-videos', 'stats-video-line', 'stats-video-area', 'stats-video-points', 'stats-video-clip-rect', videoSeries, '#9d8bf0');
+
+    // ---- count-up helper ----
+    function countUp(el, target, duration, formatFn, startTs) {
+      function step(ts) {
+        const t = Math.min(1, (ts - startTs) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = formatFn(eased * target);
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    let played = false;
+    function playAnimation() {
+      if (played) return;
+      played = true;
+
+      const start = performance.now();
+      const DURATION = 1600;
+
+      countUp(document.getElementById('stats-speed'), metrics.speed, DURATION, v => Math.round(v) + '/hr', start);
+      countUp(document.getElementById('stats-lores-time'), metrics.loresTime, DURATION, v => Math.round(v) + 'm', start);
+      countUp(document.getElementById('stats-delivered-rate'), metrics.deliveredRate, DURATION, v => Math.round(v) + '/hr', start);
+      countUp(document.getElementById('stats-overall-score'), metrics.overall, DURATION, v => Math.round(v) + '/100', start);
+
+      setTimeout(() => {
+        document.getElementById('stats-upload-time').textContent = metrics.uploadHours + 'h ' + metrics.uploadMins + 'm';
+        document.getElementById('stats-compression-pct').textContent = metrics.compressionPct + '%';
+        document.getElementById('stats-compression-detail').textContent = metrics.compressionFrom + ' GB → ' + metrics.compressionTo + ' GB';
+        document.getElementById('stats-editor-ready').textContent = metrics.editorReadyMins + ' min after last photo';
+        document.getElementById('stats-time-saved').textContent = metrics.timeSavedHours + 'h ' + metrics.timeSavedMins + 'm';
+      }, 200);
+
+      // graphs draw in shortly after the metrics start counting - slow,
+      // deliberate pacing so the line is easy to actually watch draw
+      // itself in, rather than snapping into place. The area fill's
+      // clip rect grows in lockstep with the line's own draw-in, so both
+      // sweep left to right together instead of the area just fading in
+      // as a flat wash independent of the line's direction.
+      setTimeout(() => {
+        [photoGraph, videoGraph].forEach(g => {
+          g.linePath.style.transition = 'stroke-dashoffset 3.6s cubic-bezier(0.16, 1, 0.3, 1)';
+          g.linePath.style.strokeDashoffset = '0';
+          g.clipRect.style.transition = 'width 3.6s cubic-bezier(0.16, 1, 0.3, 1)';
+          g.clipRect.style.width = GRAPH_W + 'px';
+        });
+        setTimeout(() => {
+          photoGraph.pointsGroup.style.transition = 'opacity .6s ease';
+          photoGraph.pointsGroup.style.opacity = '1';
+          videoGraph.pointsGroup.style.transition = 'opacity .6s ease';
+          videoGraph.pointsGroup.style.opacity = '1';
+        }, 3200);
+      }, 300);
+
+      // turnaround bar fills in last
+      setTimeout(() => {
+        const editSeg = document.getElementById('stats-turnaround-edit');
+        const sendSeg = document.getElementById('stats-turnaround-send');
+        editSeg.style.width = metrics.turnaroundEditPct + '%';
+        sendSeg.style.width = metrics.turnaroundSendPct + '%';
+        document.getElementById('stats-turnaround-edit-label').textContent = metrics.turnaroundEditLabel;
+        document.getElementById('stats-turnaround-send-label').textContent = metrics.turnaroundSendLabel;
+      }, 900);
+    }
+
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => { if (entry.isIntersecting) playAnimation(); });
+    }, { threshold: 0.5 });
+    obs.observe(panel);
+  })();
+
+  // ---------- Reveal-on-scroll for feature sections ----------
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
