@@ -1513,6 +1513,77 @@
     .who-grid{grid-template-columns:1fr;}
   }
 
+
+  /* ---------- PRICING ---------- */
+  .price-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:20px;
+    align-items:stretch;
+  }
+  .price-card{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    padding:30px 24px 28px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--panel);
+  }
+  .price-card.featured{
+    border-color:rgba(52,193,201,0.45);
+    background:linear-gradient(170deg, rgba(52,193,201,0.09), rgba(54,29,112,0.16));
+    box-shadow:0 18px 50px -24px rgba(52,193,201,0.5);
+  }
+  .price-badge{
+    position:absolute;
+    top:-11px;left:24px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.68rem;
+    padding:4px 10px;
+    border-radius:99px;
+    background:linear-gradient(100deg, var(--cyan), var(--indigo-bright));
+    color:#04070d;
+    font-weight:600;
+  }
+  .price-card .pn{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.72rem;
+    color:var(--text-mute);
+    margin-bottom:12px;
+  }
+  .price-card h3{font-size:1.15rem;font-weight:600;margin-bottom:6px;}
+  .price-card .for{font-size:0.86rem;color:var(--text-dim);line-height:1.5;min-height:4.5em;margin-bottom:20px;}
+  .price-amount{display:flex;align-items:baseline;gap:6px;margin-bottom:22px;}
+  .price-amount .num{font-family:'Space Grotesk',sans-serif;font-size:2.6rem;font-weight:700;letter-spacing:-0.03em;}
+  .price-amount .per{font-size:0.85rem;color:var(--text-dim);}
+  .price-list{list-style:none;display:grid;gap:11px;margin-bottom:28px;flex:1;}
+  .price-list li{
+    position:relative;
+    padding-left:24px;
+    font-size:0.88rem;
+    color:var(--text);
+    line-height:1.5;
+  }
+  .price-list li::before{
+    content:'';
+    position:absolute;
+    left:0;top:0.38em;
+    width:12px;height:7px;
+    border-left:2px solid var(--cyan);
+    border-bottom:2px solid var(--cyan);
+    transform:rotate(-45deg);
+  }
+  .price-card .btn-primary,.price-card .btn-ghost{text-align:center;display:block;}
+  .price-note{margin-top:28px;font-size:0.85rem;color:var(--text-mute);text-align:center;}
+  @media (max-width:1100px){
+    .price-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width:600px){
+    .price-grid{grid-template-columns:1fr;}
+    .price-card .for{min-height:0;}
+  }
+
   /* ---------- CTA ---------- */
   .cta-section{
     position:relative;
@@ -1621,6 +1692,7 @@
         <a href="#features">Features</a>
         <a href="#formats">Formats</a>
         <a href="#who">Who it's for</a>
+        <a href="#pricing">Pricing</a>
       </div>
       <a href="#cta" class="nav-cta">Get early access</a>
     </nav>
@@ -2557,6 +2629,76 @@
   </div>
 </section>
 
+<!-- PRICING -->
+<section class="section" id="pricing">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker" data-editable="pricing.kicker">// pricing</div>
+      <h2 data-editable="pricing.heading">Free for the crew. Simple for the studio.</h2>
+      <p data-editable="pricing.subheading">Photographers, videographers and editors use Shootflow for free. Studios pay only for what they use: faster delivery to their editors, client galleries on their own Dropbox, or both.</p>
+    </div>
+
+    <div class="price-grid">
+    <div class="price-card reveal">
+      <div class="pn">01</div>
+      <h3 data-editable="pricing.01.title">Shootflow Crew</h3>
+      <p class="for" data-editable="pricing.01.for">For the photographers, videographers and editors who work with a studio.</p>
+      <div class="price-amount"><span class="num" data-editable="pricing.01.price">Free</span><span class="per">for the crew</span></div>
+      <ul class="price-list">
+        <li>The Shootflow app on your Mac</li>
+        <li>Copies, converts and uploads your shoots to your studio, automatically</li>
+        <li>Watch every upload live on your phone</li>
+        <li>Editors get low-res previews first and can start straight away</li>
+      </ul>
+      <a href="mailto:hello@shootflow.au?subject=Shootflow%20Crew" class="btn-ghost">Get started</a>
+    </div>
+    <div class="price-card reveal">
+      <div class="pn">02</div>
+      <h3 data-editable="pricing.02.title">Shootflow for Studios</h3>
+      <p class="for" data-editable="pricing.02.for">For studios that want their photos and videos sent straight to them, ready to edit.</p>
+      <div class="price-amount"><span class="num" data-editable="pricing.02.price">$50</span><span class="per">per month</span></div>
+      <ul class="price-list">
+        <li>Everything in Crew, for your whole team</li>
+        <li>Previews reach your editors in minutes, before the full shoot has finished uploading</li>
+        <li>Files land in your own Dropbox, named and sorted</li>
+        <li>Live dashboard of every shoot, with alerts when something needs attention</li>
+        <li>Editors are notified the moment a shoot is ready</li>
+      </ul>
+      <a href="#cta" class="btn-ghost">Get early access</a>
+    </div>
+    <div class="price-card reveal">
+      <div class="pn">03</div>
+      <h3 data-editable="pricing.03.title">Shootflow Galleries</h3>
+      <p class="for" data-editable="pricing.03.for">For studios that want client galleries without being locked into someone else's platform.</p>
+      <div class="price-amount"><span class="num" data-editable="pricing.03.price">$20</span><span class="per">per month</span></div>
+      <ul class="price-list">
+        <li>Galleries sync straight with your Dropbox: your files stay yours, always</li>
+        <li>No lock-in. Stop any time and everything is still in your Dropbox</li>
+        <li>Fast-loading galleries with downloads, favourites and comments</li>
+        <li>Your own address for every brand</li>
+        <li>See who has opened, viewed and downloaded</li>
+      </ul>
+      <a href="#cta" class="btn-ghost">Get early access</a>
+    </div>
+    <div class="price-card featured reveal">
+      <div class="price-badge">Best value</div>
+      <div class="pn">04</div>
+      <h3 data-editable="pricing.04.title">Studio + Galleries</h3>
+      <p class="for" data-editable="pricing.04.for">Shootflow for Studios and Shootflow Galleries together: card to client in one flow.</p>
+      <div class="price-amount"><span class="num" data-editable="pricing.04.price">$60</span><span class="per">per month</span></div>
+      <ul class="price-list">
+        <li>Everything in Shootflow for Studios</li>
+        <li>Everything in Shootflow Galleries</li>
+        <li>Shoots flow from the photographer to the editor to the client gallery, with no re-uploading in between</li>
+        <li>Save $10 a month compared with buying both</li>
+      </ul>
+      <a href="#cta" class="btn-primary">Get early access</a>
+    </div>
+    </div>
+    <p class="price-note" data-editable="pricing.note">Questions about which package suits your studio? <a href="mailto:hello@shootflow.au" style="color:var(--cyan)">hello@shootflow.au</a></p>
+  </div>
+</section>
+
 <!-- CTA -->
 <section class="cta-section" id="cta">
   <div class="wrap">
@@ -2574,6 +2716,7 @@
     <div class="flinks">
       <a href="#how-it-works">How it works</a>
       <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
       <a href="mailto:hello@shootflow.au">Contact</a>
     </div>
   </div>
