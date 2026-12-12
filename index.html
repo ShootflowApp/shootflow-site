@@ -181,163 +181,55 @@
     background:rgba(255,255,255,0.03);
   }
 
-  .stat-strip{
-    display:grid;
-    grid-template-columns:repeat(3, 1fr);
-    gap:24px;
-    max-width:1000px;
-    margin:80px auto 0;
-    padding:0 20px;
-  }
-  .stat-card{
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:18px;
-    padding:32px 26px 28px;
-    text-align:center;
-  }
-  .stat-num{
-    font-family:'Space Grotesk',sans-serif;
-    font-size:3rem;
-    font-weight:700;
-    line-height:1;
-    background:linear-gradient(100deg, var(--cyan), var(--blue));
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
-    margin-top:20px;
-  }
-  /* the third stat reads as a phrase ("Less than 15 mins") rather than
-     a short number like the other two ("250%", "70%") - a smaller,
-     responsive size keeps it from overflowing or wrapping awkwardly
-     inside the same card width */
-  .stat-num-text{
-    font-size:clamp(1.5rem, 5.5vw, 2.1rem);
-    line-height:1.15;
-  }
-  .stat-label{
-    font-size:1.3rem;
-    font-weight:600;
-    color:var(--text);
-    margin-top:8px;
-    line-height:1.3;
-  }
-  .stat-visual{
-    height:64px;
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-  }
-
-  /* stat 1: traditional vs shootflow speed bars */
-  .speed-bar-row{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    margin-bottom:10px;
-  }
-  .speed-bar-row:last-child{margin-bottom:0;}
-  .speed-bar-label{
-    font-size:0.66rem;
-    color:var(--text-mute);
-    width:62px;
-    flex-shrink:0;
-    text-align:left;
-  }
-  .speed-bar-track{
-    flex:1;
-    height:8px;
-    border-radius:100px;
-    background:var(--line);
+  /* ---------- HERO: delivered-shoot card (matches the desktop app) ---------- */
+  .dl-window{
+    width:min(880px, 100%);
+    margin:72px auto 0;
+    background:#1A202C;
+    border-radius:14px;
     overflow:hidden;
+    box-shadow:0 40px 100px -30px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.07);
+    text-align:left;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
   }
-  .speed-bar-fill{
-    height:100%;
-    border-radius:100px;
-    width:0%;
-  }
-  .speed-bar-slow{background:linear-gradient(90deg, #8a6a4a, #B8875F);}
-  .speed-bar-fast{background:linear-gradient(90deg, var(--cyan), var(--indigo-bright)); box-shadow:0 0 8px rgba(52,193,201,0.4);}
-  .speed-bar-time{
-    font-size:0.62rem;
-    color:var(--text-mute);
-    width:28px;
-    flex-shrink:0;
-    text-align:right;
-  }
-
-  /* stat 2: file size shrinking visual */
-  .stat-visual-shrink{
-    flex-direction:row;
-    align-items:center;
-    justify-content:center;
-    gap:14px;
-  }
-  .shrink-box{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    border-radius:8px;
-    background:rgba(52,193,201,0.1);
-    border:1.5px solid rgba(52,193,201,0.35);
-    transition:width .6s cubic-bezier(0.34, 1.2, 0.64, 1), height .6s cubic-bezier(0.34, 1.2, 0.64, 1);
-  }
-  .shrink-box-before{
-    width:56px; height:56px;
-  }
-  .shrink-box-after{
-    width:56px; height:56px;
-  }
-  .shrink-box-after.shrunk{
-    width:22px; height:22px;
-  }
-  .shrink-box-label{
-    font-size:0.56rem;
-    color:var(--cyan);
-    white-space:nowrap;
-  }
-  .shrink-box-after .shrink-box-label{font-size:0.5rem;}
-  .shrink-arrow{
-    color:var(--text-mute);
-    font-size:1.1rem;
-  }
-
-  /* stat 3: countdown clock */
-  .stat-visual-clock{
-    flex-direction:row;
-    align-items:center;
-    justify-content:center;
-    position:relative;
-  }
-  .clock-svg{
-    width:64px; height:64px;
-    transform:rotate(-90deg);
-  }
-  .clock-track{
-    fill:none;
-    stroke:var(--line);
-    stroke-width:7;
-  }
-  .clock-fill{
-    fill:none;
-    stroke:var(--cyan);
-    stroke-width:7;
-    stroke-linecap:round;
-    stroke-dasharray:264;
-    stroke-dashoffset:0;
-    transition:stroke-dashoffset .05s linear;
-  }
-  .clock-center{
-    position:absolute;
-    top:50%; left:50%;
-    transform:translate(-50%,-50%);
-    font-size:0.72rem;
-    color:var(--text);
-    font-weight:600;
-  }
-
-  @media (max-width:820px){
-    .stat-strip{grid-template-columns:1fr; max-width:360px;}
+  .dl-titlebar{display:flex;align-items:center;justify-content:center;position:relative;height:36px;background:#232A38;border-bottom:1px solid #2D3748;}
+  .dl-dots{position:absolute;left:14px;display:flex;gap:8px;}
+  .dl-dots span{width:12px;height:12px;border-radius:50%;}
+  .dl-dots span:nth-child(1){background:#FF5F57;}
+  .dl-dots span:nth-child(2){background:#FEBC2E;}
+  .dl-dots span:nth-child(3){background:#28C840;}
+  .dl-titletext{font-size:0.78rem;color:#A0AEC0;font-weight:600;}
+  .dl-body{display:flex;align-items:stretch;}
+  .dl-side{width:220px;flex-shrink:0;border-right:1px solid #2D3748;padding:16px;display:flex;flex-direction:column;gap:10px;}
+  .dl-side-head{font-weight:700;font-size:1.05rem;color:#F7FAFC;margin-bottom:6px;}
+  .dl-card{padding:11px 12px;border-radius:7px;border:1px solid #4A5568;background:#2D3748;}
+  .dl-card.is-active{background:#1D4044;border-color:#4FD1C5;}
+  .dl-card small{display:block;font-size:0.66rem;color:#A0AEC0;margin-bottom:2px;}
+  .dl-card b{display:block;font-size:0.86rem;color:#F7FAFC;}
+  .dl-card span.sub{display:block;font-size:0.74rem;color:#A0AEC0;margin-bottom:6px;}
+  .dl-badge{display:inline-block;font-size:0.64rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;padding:2px 8px;border-radius:5px;background:rgba(72,187,120,0.2);color:#9AE6B4;}
+  .dl-side-spacer{flex:1;min-height:60px;}
+  .dl-newbtn{padding:8px;border-radius:7px;border:1px solid #38B2AC;color:#4FD1C5;text-align:center;font-size:0.82rem;font-weight:600;}
+  .dl-studiobtn{padding:10px;border-radius:7px;background:#81E6D9;color:#1A202C;text-align:center;font-size:0.84rem;font-weight:700;}
+  .dl-main{flex:1;min-width:0;padding:18px;}
+  .dl-panel{background:#2D3748;border:1px solid #4A5568;border-radius:10px;padding:16px;}
+  .dl-done{background:#1A202C;border:1px solid #2D3748;border-radius:12px;padding:30px 24px 26px;text-align:center;}
+  .dl-check{width:60px;height:60px;border-radius:50%;background:#1F3A35;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;transform:scale(0.6);opacity:0;transition:transform .5s cubic-bezier(0.34,1.56,0.64,1), opacity .4s;}
+  .dl-check svg{width:28px;height:28px;fill:none;stroke:#68D391;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
+  .dl-done.go .dl-check{transform:scale(1);opacity:1;}
+  .dl-headline{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.35rem,3.2vw,1.95rem);font-weight:700;color:#F7FAFC;line-height:1.2;}
+  .dl-meta{font-size:0.86rem;color:#A0AEC0;margin-top:6px;}
+  .dl-lines{margin-top:18px;display:flex;flex-direction:column;gap:9px;}
+  .dl-line{font-size:clamp(0.86rem,1.7vw,1.04rem);color:#68D391;opacity:0;transform:translateY(6px);transition:opacity .5s, transform .5s;}
+  .dl-line.show{opacity:1;transform:none;}
+  .dl-line b{font-weight:700;color:#9AE6B4;font-variant-numeric:tabular-nums;}
+  .dl-note{margin-top:22px;padding-top:18px;border-top:1px solid #2D3748;text-align:center;}
+  .dl-notebtn{display:inline-block;padding:7px 18px;border:1px solid #4FD1C5;border-radius:7px;color:#81E6D9;font-weight:600;font-size:0.84rem;}
+  .dl-notehint{font-size:0.72rem;color:#A0AEC0;margin-top:10px;line-height:1.5;}
+  .hero .dl-caption{text-align:center;margin:16px auto 0;font-size:0.8rem;color:var(--text-mute);max-width:none;}
+  @media (max-width:760px){
+    .dl-side{display:none;}
+    .dl-window{margin-top:48px;}
   }
 
   /* ---------- HUB & SPOKE NETWORK ---------- */
@@ -962,177 +854,39 @@
     .stats-metric-overall{padding-left:0; border-left:none; width:100%; text-align:left;}
   }
 
-  /* ---------- SPEED COMPARISON ---------- */
-  .compare-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:24px;
+  /* ---------- SPEED COMPARISON (simple race) ---------- */
+  .race{
+    max-width:860px;margin:0 auto;
+    background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px 32px 26px;
   }
-  .compare-panel{
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:16px;
-    padding:32px 30px;
-  }
-  .compare-panel-head{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin-bottom:28px;
-  }
-  .compare-tag{
-    font-family:'JetBrains Mono',monospace;
-    font-size:0.76rem;
-    padding:5px 12px;
-    border-radius:100px;
-    font-weight:600;
-  }
-  .compare-tag.good{
-    color:var(--cyan);
-    background:rgba(52,193,201,0.1);
-    border:1px solid rgba(52,193,201,0.3);
-  }
-  .compare-tag.slow{
-    color:#B8875F;
-    background:rgba(184,135,95,0.1);
-    border:1px solid rgba(184,135,95,0.3);
-  }
-  .compare-time{
-    font-size:0.85rem;
-    color:var(--text-dim);
-  }
-
-  .cmp-row{margin-bottom:22px;}
-  .cmp-label{
-    display:flex;
-    justify-content:space-between;
-    font-size:0.86rem;
-    color:var(--text-dim);
-    margin-bottom:8px;
-  }
-  .cmp-pct{color:var(--text);}
-  .cmp-big-check{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    font-size:1.4rem;
-    font-weight:700;
-    color:#3fd48a;
-    margin-top:14px;
-    opacity:0;
-    transform:translateY(-6px) scale(0.9);
-    transition:opacity .4s ease, transform .4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    pointer-events:none;
-  }
-  .cmp-big-check.show{
-    opacity:1;
-    transform:translateY(0) scale(1);
-  }
-  .cmp-big-check .check-icon{
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    width:36px; height:36px;
-    border-radius:50%;
-    background:rgba(63,212,138,0.15);
-    border:2px solid #3fd48a;
-    flex-shrink:0;
-  }
-  .cmp-big-check .check-icon svg{
-    width:18px; height:18px;
-    overflow:visible;
-  }
-  .cmp-big-check .check-icon path{
-    fill:none;
-    stroke:#3fd48a;
-    stroke-width:3;
-    stroke-linecap:round;
-    stroke-linejoin:round;
-    stroke-dasharray:20;
-    stroke-dashoffset:20;
-    transition:stroke-dashoffset .4s ease .25s;
-  }
-  .cmp-big-check.show .check-icon path{
-    stroke-dashoffset:0;
-  }
-  .cmp-savings{
-    font-size:1.4rem;
-    font-weight:700;
-    color:#3fd48a;
-    margin-top:10px;
-    opacity:0;
-    transform:translateY(-6px) scale(0.9);
-    transition:opacity .4s ease .15s, transform .4s cubic-bezier(0.34, 1.56, 0.64, 1) .15s;
-    pointer-events:none;
-  }
-  .cmp-savings.show{
-    opacity:1;
-    transform:translateY(0) scale(1);
-  }
-  .cmp-track{
-    height:8px;
-    border-radius:100px;
-    background:var(--line);
-    overflow:hidden;
-  }
-  .cmp-fill{
-    height:100%;
-    border-radius:100px;
-    width:0%;
-    transition:width .05s linear;
-  }
-  .cmp-fill-cyan{background:linear-gradient(90deg, var(--cyan), #7fd8de); box-shadow:0 0 8px rgba(52,193,201,0.4);}
-  .cmp-fill-indigo{background:linear-gradient(90deg, var(--blue), var(--indigo-bright)); box-shadow:0 0 8px rgba(91,63,214,0.35);}
-  .cmp-fill-mint{background:linear-gradient(90deg, #3fd48a, #34C1C9); box-shadow:0 0 8px rgba(63,212,138,0.35);}
-  .cmp-fill-slow{background:linear-gradient(90deg, #8a6a4a, #B8875F);}
-  .cmp-fill-idle{background:var(--line);}
-  .cmp-fill-idle.ready{background:linear-gradient(90deg, #8a6a4a, #B8875F);}
-
-  .cmp-checks{
-    display:flex;
-    flex-direction:column;
-    gap:10px;
-    margin-top:12px;
-    padding-top:20px;
-    border-top:1px solid var(--line);
-  }
-  .cmp-check{
-    display:flex;
-    align-items:center;
-    gap:9px;
-    font-family:'JetBrains Mono',monospace;
-    font-size:0.76rem;
-    color:var(--text-mute);
-    transition:color .3s;
-  }
-  .cmp-check .check-dot{
-    width:7px;height:7px;
-    border-radius:50%;
-    background:var(--line);
-    transition:background .3s, box-shadow .3s;
-    flex-shrink:0;
-  }
-  .cmp-check.active{color:var(--text-dim);}
-  .cmp-check.active .check-dot{
-    background:var(--cyan);
-    box-shadow:0 0 6px var(--cyan);
-  }
-  .cmp-check.done{color:var(--text-dim);}
-  .cmp-check.done .check-dot{
-    background:var(--blue);
-    box-shadow:none;
-  }
-
-  .cmp-footnote{
-    margin-top:22px;
-    font-size:0.82rem;
-    color:var(--text-mute);
-    line-height:1.5;
-  }
-  .cmp-footnote.slow-footnote{color:#B8875F; opacity:0.85;}
-
-  @media (max-width:820px){
-    .compare-grid{grid-template-columns:1fr;}
+  .race-clock{display:flex;align-items:baseline;justify-content:center;gap:14px;margin-bottom:26px;}
+  .race-clock-label{font-size:0.86rem;color:var(--text-dim);}
+  .race-clock-val{font-size:1.9rem;font-weight:700;color:var(--text);}
+  .race-lane{padding:20px 0;border-top:1px solid var(--line);}
+  .race-lane-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+  .race-tag{font-family:'JetBrains Mono',monospace;font-size:0.76rem;font-weight:600;padding:5px 12px;border-radius:100px;white-space:nowrap;}
+  .race-tag-slow{color:#B8875F;background:rgba(184,135,95,0.1);border:1px solid rgba(184,135,95,0.3);}
+  .race-tag-good{color:var(--cyan);background:rgba(52,193,201,0.1);border:1px solid rgba(52,193,201,0.3);}
+  .race-status{font-size:0.9rem;color:var(--text-dim);}
+  .race-row{display:flex;align-items:center;gap:14px;margin-bottom:10px;}
+  .race-rowlabel{width:130px;flex-shrink:0;font-size:0.8rem;color:var(--text-dim);}
+  .race-track{flex:1;height:14px;border-radius:100px;background:var(--line);overflow:hidden;}
+  .race-fill{height:100%;width:0%;border-radius:100px;}
+  .race-fill-slow{background:linear-gradient(90deg,#8a6a4a,#B8875F);}
+  .race-fill-cyan{background:linear-gradient(90deg,var(--cyan),#7fd8de);box-shadow:0 0 10px rgba(52,193,201,0.4);}
+  .race-fill-mint{background:linear-gradient(90deg,#3fd48a,#34C1C9);box-shadow:0 0 10px rgba(63,212,138,0.35);}
+  .race-result{margin:12px 0 0 144px;font-size:0.92rem;font-weight:600;opacity:0;transform:translateY(4px);transition:opacity .5s, transform .5s;display:flex;align-items:center;gap:8px;}
+  .race-result.show{opacity:1;transform:none;}
+  .race-result-slow{color:#B8875F;}
+  .race-result-good{color:#3fd48a;}
+  .race-result svg{width:18px;height:18px;fill:none;stroke:#3fd48a;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;}
+  .race-saved{margin-top:6px;padding-top:20px;border-top:1px solid var(--line);text-align:center;font-size:1.15rem;color:#3fd48a;opacity:0;transition:opacity .6s;}
+  .race-saved.show{opacity:1;}
+  .race-saved b{font-family:'Space Grotesk',sans-serif;font-size:1.5rem;}
+  @media (max-width:640px){
+    .race{padding:22px 18px;}
+    .race-rowlabel{width:88px;font-size:0.72rem;}
+    .race-result{margin-left:0;}
   }
 
   /* ---------- FEATURES ---------- */
@@ -1710,82 +1464,42 @@
       <a href="#how-it-works" class="btn-ghost" data-editable="hero.cta_secondary">See how it works</a>
     </div>
 
-    <div class="stat-strip" id="stat-strip">
-      <div class="stat-card">
-        <div class="stat-visual" id="stat-visual-transfer">
-          <div class="speed-bar-row">
-            <span class="speed-bar-label mono">Without</span>
-            <div class="speed-bar-track"><div class="speed-bar-fill speed-bar-slow" id="transfer-bar-trad"></div></div>
-            <span class="speed-bar-time mono" id="transfer-time-trad">7h</span>
-          </div>
-          <div class="speed-bar-row">
-            <span class="speed-bar-label mono">Shootflow</span>
-            <div class="speed-bar-track"><div class="speed-bar-fill speed-bar-fast" id="transfer-bar-sf"></div></div>
-            <span class="speed-bar-time mono" id="transfer-time-sf">2.5h</span>
-          </div>
-        </div>
-        <div class="stat-num stat-num-text">An average shoot</div>
-        <div class="stat-label">1500 raw files transferred in 2.5 hours compared with 7 hours without Shootflow</div>
+    <div class="dl-window" id="dl-window">
+      <div class="dl-titlebar">
+        <div class="dl-dots"><span></span><span></span><span></span></div>
+        <div class="dl-titletext">Shootflow</div>
       </div>
-
-      <div class="stat-card">
-        <div class="stat-visual" id="stat-visual-editstart">
-          <div class="speed-bar-row">
-            <span class="speed-bar-label mono">Without</span>
-            <div class="speed-bar-track"><div class="speed-bar-fill speed-bar-slow" id="editstart-bar-trad"></div></div>
-            <span class="speed-bar-time mono" id="editstart-time-trad">7h</span>
-          </div>
-          <div class="speed-bar-row">
-            <span class="speed-bar-label mono">Shootflow</span>
-            <div class="speed-bar-track"><div class="speed-bar-fill speed-bar-fast" id="editstart-bar-sf"></div></div>
-            <span class="speed-bar-time mono" id="editstart-time-sf">20m</span>
-          </div>
-        </div>
-        <div class="stat-num stat-num-text">Editor starts in 20 minutes</div>
-        <div class="stat-label">vs waiting 7 hours for the full shoot to finish</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-visual" id="stat-visual-speed">
-          <div class="speed-bar-row">
-            <span class="speed-bar-label mono">Traditional</span>
-            <div class="speed-bar-track"><div class="speed-bar-fill speed-bar-slow" id="speed-bar-trad"></div></div>
-          </div>
-          <div class="speed-bar-row">
-            <span class="speed-bar-label mono">Shootflow</span>
-            <div class="speed-bar-track"><div class="speed-bar-fill speed-bar-fast" id="speed-bar-sf"></div></div>
-          </div>
-        </div>
-        <div class="stat-num" id="stat-num-speed">0%</div>
-        <div class="stat-label">faster full-shoot uploads</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-visual stat-visual-shrink">
-          <div class="shrink-box shrink-box-before" id="shrink-before">
-            <span class="shrink-box-label mono">Original</span>
-          </div>
-          <span class="shrink-arrow">→</span>
-          <div class="shrink-box shrink-box-after" id="shrink-after">
-            <span class="shrink-box-label mono" id="shrink-after-label">30%</span>
+      <div class="dl-body">
+        <aside class="dl-side">
+          <div class="dl-side-head">Uploads</div>
+          <div class="dl-card"><small>Sending to Fernwood Studio</small><b>Harper &amp; Wu</b><span class="sub">Wedding Ceremony</span><span class="dl-badge">Complete</span></div>
+          <div class="dl-card is-active"><small>Sending to Fernwood Studio</small><b>Acme Co.</b><span class="sub">Staff Portraits</span><span class="dl-badge">Complete</span></div>
+          <div class="dl-side-spacer"></div>
+          <div class="dl-newbtn">+ New Upload</div>
+          <div class="dl-studiobtn">My Studio</div>
+        </aside>
+        <div class="dl-main">
+          <div class="dl-panel">
+            <div class="dl-done" id="dl-done">
+              <div class="dl-check"><svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></svg></div>
+              <div class="dl-headline">Full shoot delivered in <span id="dl-total">1 h 24 min</span></div>
+              <div class="dl-meta">Acme Co. &middot; Staff Portraits &middot; 1861 photos</div>
+              <div class="dl-lines">
+                <div class="dl-line">The editor received the first preview in <b>1 minute</b> and can start editing.</div>
+                <div class="dl-line">The <b id="dl-gb-before">41.2 GB</b> shoot compressed to <b id="dl-gb-after">10.9 GB</b>.</div>
+                <div class="dl-line">Saved <b id="dl-pct">74%</b> of internet usage.</div>
+                <div class="dl-line"><b id="dl-saved">3 h 53 min</b> saved by using Shootflow.</div>
+              </div>
+              <div class="dl-note">
+                <span class="dl-notebtn">Add shoot notes</span>
+                <div class="dl-notehint">Tell the editor anything useful: key people or moments, favourite shots,<br>photos to leave out, or delivery requests from the client.</div>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="stat-num" id="stat-num-shrink">0%</div>
-        <div class="stat-label">smaller file sizes on upload</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-visual stat-visual-clock">
-          <svg viewBox="0 0 100 100" class="clock-svg">
-            <circle cx="50" cy="50" r="42" class="clock-track"/>
-            <circle cx="50" cy="50" r="42" class="clock-fill" id="clock-fill"/>
-          </svg>
-          <div class="clock-center mono" id="clock-center">15:00</div>
-        </div>
-        <div class="stat-num stat-num-text">Less than 15 mins</div>
-        <div class="stat-label">until editors can start work</div>
       </div>
     </div>
+    <p class="dl-caption">One real shoot, as the photographer sees it in the Shootflow desktop app.</p>
   </div>
 </section>
 
@@ -1793,81 +1507,29 @@
 <section class="section" id="speed-compare">
   <div class="wrap">
     <div class="section-head reveal">
-      <div class="kicker" data-editable="speedcompare.kicker">// faster and easier than manually uploading the full shoot</div>
-      <h2 data-editable="speedcompare.heading">While you'd still be uploading manually, the edit is already finished and the photos are delivered to the client.</h2>
-      <p data-editable="speedcompare.subheading">Editing progress and the full-resolution transfer are designed to land at the same moment - the editor never waits on files, and files never sit waiting on the editor.</p>
+      <div class="kicker" data-editable="speedcompare.kicker">// shootflow vs uploading by hand</div>
+      <h2 data-editable="speedcompare.heading">Same shoot. Delivered hours sooner.</h2>
+      <p data-editable="speedcompare.subheading">Uploading by hand means the editor waits for every photo. Shootflow sends small previews first, so editing starts within minutes while the full-quality photos follow.</p>
     </div>
 
-    <div class="compare-grid">
+    <div class="race" id="race">
+      <div class="race-clock"><span class="race-clock-label">Time since the shoot ended</span><span class="race-clock-val mono" id="race-clock">0 h 00 min</span></div>
 
-      <!-- Traditional panel -->
-      <div class="compare-panel reveal">
-        <div class="compare-panel-head">
-          <span class="compare-tag slow">Traditional upload</span>
-          <span class="compare-time mono" id="trad-elapsed">0:00</span>
-        </div>
-
-        <div class="cmp-row">
-          <div class="cmp-label"><span>Manually uploading full shoot</span><span class="cmp-pct mono" id="trad-upload-pct">0%</span></div>
-          <div class="cmp-track"><div class="cmp-fill cmp-fill-slow" id="trad-upload-fill"></div></div>
-        </div>
-
-        <div class="cmp-row">
-          <div class="cmp-label"><span>Editor - waiting on files</span><span class="cmp-pct mono" id="trad-wait-pct">Idle</span></div>
-          <div class="cmp-track"><div class="cmp-fill cmp-fill-idle" id="trad-wait-fill"></div></div>
-        </div>
-
-        <div class="cmp-footnote slow-footnote" id="trad-footnote">Editor can't start until the full shoot has finished uploading.</div>
+      <div class="race-lane">
+        <div class="race-lane-head"><span class="race-tag race-tag-slow">Without Shootflow</span><span class="race-status" id="race-status-trad">Uploading the whole shoot by hand. The editor is waiting.</span></div>
+        <div class="race-row"><span class="race-rowlabel">Photos uploading</span><div class="race-track"><div class="race-fill race-fill-slow" id="rt-up"></div></div></div>
+        <div class="race-row"><span class="race-rowlabel">Editor working</span><div class="race-track"><div class="race-fill race-fill-mint" id="rt-ed"></div></div></div>
+        <div class="race-result race-result-slow" id="rt-result">Editor can finally start.</div>
       </div>
 
-      <!-- Shootflow panel -->
-      <div class="compare-panel reveal">
-        <div class="compare-panel-head">
-          <span class="compare-tag good">Shootflow</span>
-          <span class="compare-time mono" id="sf-elapsed">0:00</span>
-        </div>
-
-        <div class="cmp-row">
-          <div class="cmp-label"><span>Low res proxy raw files uploading</span><span class="cmp-pct mono" id="cmp-lo-pct">0%</span></div>
-          <div class="cmp-track"><div class="cmp-fill cmp-fill-cyan" id="cmp-lo-fill"></div></div>
-          <div class="cmp-big-check" id="check-lo-ready"><span class="check-icon"><svg viewBox="0 0 20 20"><path d="M4 10.5 L8 15 L16 5"/></svg></span> Editor can start</div>
-        </div>
-
-        <div class="cmp-row">
-          <div class="cmp-label"><span>Editor - photo culling &amp; editing</span><span class="cmp-pct mono" id="cmp-edit-pct">0%</span></div>
-          <div class="cmp-track"><div class="cmp-fill cmp-fill-mint" id="cmp-edit-fill"></div></div>
-        </div>
-
-        <div class="cmp-row">
-          <div class="cmp-label"><span>Full-res compressed raw photos uploading</span><span class="cmp-pct mono" id="cmp-hi-pct">0%</span></div>
-          <div class="cmp-track"><div class="cmp-fill cmp-fill-indigo" id="cmp-hi-fill"></div></div>
-        </div>
-
-        <div class="cmp-row">
-          <div class="cmp-label"><span>Editor applies edits to high-res files</span><span class="cmp-pct mono" id="cmp-applyedits-pct">0%</span></div>
-          <div class="cmp-track"><div class="cmp-fill cmp-fill-mint" id="cmp-applyedits-fill"></div></div>
-        </div>
-
-        <div class="cmp-row">
-          <div class="cmp-big-check" id="check-edit-done"><span class="check-icon"><svg viewBox="0 0 20 20"><path d="M4 10.5 L8 15 L16 5"/></svg></span> Sent to client</div>
-          <div class="cmp-savings" id="cmp-savings">An average of 5 hours saved per shoot uploaded using Shootflow</div>
-        </div>
-
-        <div class="cmp-checks">
-          <div class="cmp-check" id="check-verify">
-            <span class="check-dot"></span><span class="check-text">Verifying uploaded files</span>
-          </div>
-          <div class="cmp-check" id="check-retry">
-            <span class="check-dot"></span><span class="check-text" id="check-retry-text">Retry queue - 0 failed</span>
-          </div>
-          <div class="cmp-check" id="check-notify">
-            <span class="check-dot"></span><span class="check-text">Notifying editor &amp; studio owner</span>
-          </div>
-        </div>
-
-        <div class="cmp-footnote" id="cmp-footnote">Editor finishes right as full-res lands - no dead time on either side.</div>
+      <div class="race-lane">
+        <div class="race-lane-head"><span class="race-tag race-tag-good">With Shootflow</span><span class="race-status" id="race-status-sf">Previews land in 1 minute. The editor is already working.</span></div>
+        <div class="race-row"><span class="race-rowlabel">Photos uploading</span><div class="race-track"><div class="race-fill race-fill-cyan" id="rs-up"></div></div></div>
+        <div class="race-row"><span class="race-rowlabel">Editor working</span><div class="race-track"><div class="race-fill race-fill-mint" id="rs-ed"></div></div></div>
+        <div class="race-result race-result-good" id="rs-result"><svg viewBox="0 0 20 20"><path d="M4 10.5 L8 15 L16 5"/></svg> Edited and delivered to the client in 1 h 24 min</div>
       </div>
 
+      <div class="race-saved" id="race-saved">That is <b>3 h 53 min</b> saved on this one shoot.</div>
     </div>
   </div>
 </section>
@@ -1994,7 +1656,9 @@
     height:38px; background:#232A38; border-bottom:1px solid #2D3748;
   }
   .sfdemo-dots{ position:absolute; left:14px; display:flex; gap:8px; }
-  .sfdemo-dots span{ width:12px; height:12px; border-radius:50%; background:#4A5568; }
+  .sfdemo-dots span{ width:12px; height:12px; border-radius:50%; background:#FF5F57; }
+  .sfdemo-dots span:nth-child(2){ background:#FEBC2E; }
+  .sfdemo-dots span:nth-child(3){ background:#28C840; }
   .sfdemo-titletext{ font-size:0.8rem; color:#A0AEC0; font-weight:500; }
 
   .sfdemo-body{ display:flex; align-items:stretch; min-height:560px; }
@@ -2007,7 +1671,7 @@
   .sfdemo-card-studio{ font-size:0.68rem; color:#A0AEC0; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .sfdemo-card-company{ font-weight:700; font-size:0.86rem; color:#F7FAFC; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .sfdemo-card-shoot{ font-size:0.76rem; color:#A0AEC0; margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .sfdemo-badge{ display:inline-block; font-size:0.68rem; font-weight:700; padding:2px 8px; border-radius:5px; }
+  .sfdemo-badge{ display:inline-block; font-size:0.64rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; padding:2px 8px; border-radius:5px; }
   .badge-blue{ background:rgba(66,153,225,0.16); color:#90CDF4; }
   .badge-teal{ background:rgba(56,178,172,0.16); color:#81E6D9; }
   .badge-purple{ background:rgba(159,122,234,0.16); color:#D6BCFA; }
@@ -2019,7 +1683,7 @@
 
   .sfdemo-newupload{ margin-top:16px; width:100%; padding:8px; border-radius:6px; font-size:0.84rem; font-weight:600; background:transparent; border:1px solid #38B2AC; color:#4FD1C5; cursor:default; }
   .sfdemo-bottomrow{ display:flex; gap:8px; margin-top:12px; }
-  .sfdemo-studiobtn{ flex:1; padding:10px; border-radius:6px; border:none; background:#319795; color:#fff; font-weight:600; font-size:0.84rem; cursor:default; }
+  .sfdemo-studiobtn{ flex:1; padding:10px; border-radius:6px; border:none; background:#81E6D9; color:#1A202C; font-weight:600; font-size:0.84rem; cursor:default; }
   .sfdemo-gearbtn{ width:38px; border-radius:6px; border:none; background:transparent; color:#A0AEC0; cursor:default; display:flex; align-items:center; justify-content:center; }
 
   .sfdemo-main{ flex:1; min-width:0; padding:20px; overflow:hidden; }
@@ -2040,12 +1704,16 @@
   .sfdemo-bar-fill{ height:100%; width:0%; border-radius:100px; background:#319795; transition:width .2s linear; }
   .sfdemo-bar-fill.purple{ background:#805AD5; }
 
-  .sfdemo-banner{ margin-top:16px; padding:16px; border-radius:8px; position:relative; overflow:hidden; background:linear-gradient(135deg, rgba(16,185,129,0.15) 0%, rgba(20,184,166,0.10) 100%); border:1px solid #38A169; opacity:0; transform:translateY(6px); transition:opacity .5s ease, transform .5s ease; }
+  .sfdemo-banner{ margin-top:18px; padding:26px 20px 22px; border-radius:12px; text-align:center; background:#1A202C; border:1px solid #2D3748; opacity:0; transform:translateY(8px); transition:opacity .5s ease, transform .5s ease; }
   .sfdemo-banner.show{ opacity:1; transform:translateY(0); }
-  .sfdemo-banner-confetti{ position:absolute; top:-8px; right:-4px; font-size:2.4rem; opacity:0.15; transform:rotate(12deg); }
-  .sfdemo-banner-title{ font-size:1rem; font-weight:700; color:#9AE6B4; margin-bottom:8px; }
-  .sfdemo-banner-line{ font-size:0.82rem; color:#E2E8F0; margin-bottom:4px; }
-  .sfdemo-banner-saved{ margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.15); font-size:0.88rem; font-weight:600; color:#C6F6D5; }
+  .sfdemo-banner-check{ width:54px; height:54px; border-radius:50%; background:#1F3A35; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; }
+  .sfdemo-banner-check svg{ width:26px; height:26px; fill:none; stroke:#68D391; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+  .sfdemo-banner-title{ font-family:'Space Grotesk',sans-serif; font-size:1.5rem; font-weight:700; color:#F7FAFC; margin-bottom:4px; }
+  .sfdemo-banner-meta{ font-size:0.8rem; color:#A0AEC0; margin-bottom:14px; }
+  .sfdemo-banner-line{ font-size:0.92rem; color:#68D391; margin-bottom:7px; }
+  .sfdemo-banner-line b{ color:#9AE6B4; }
+  .sfdemo-banner-notes{ margin-top:16px; padding-top:16px; border-top:1px solid #2D3748; }
+  .sfdemo-banner-notes span{ display:inline-block; padding:6px 16px; border:1px solid #4FD1C5; border-radius:7px; color:#81E6D9; font-weight:600; font-size:0.82rem; }
 
   .sfdemo-caption{ text-align:center; margin-top:22px; font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--text-mute); }
 
@@ -2060,6 +1728,7 @@
 <section class="sfdemo-section" id="sfdemo-app">
   <div class="sfdemo-heading">
     <h2>The Desktop App</h2>
+    <p>The photographer just drops in the card. Shootflow does the rest and tells you exactly what it saved.</p>
   </div>
 
   <div class="sfdemo-window">
@@ -2136,12 +1805,14 @@
           <div class="sfdemo-check is-pending" id="sfdemo-step-verify"><span class="ico">&#10003;</span><span>Files verified in Dropbox</span></div>
 
           <div class="sfdemo-banner" id="sfdemo-banner">
-            <div class="sfdemo-banner-confetti">&#127881;</div>
-            <div class="sfdemo-banner-title">&#9989; Upload Complete!</div>
-            <div class="sfdemo-banner-line">1540 photos converted and uploaded</div>
-            <div class="sfdemo-banner-line">12 videos uploaded</div>
-            <div class="sfdemo-banner-line">Editor notified and low-res uploading in 2m 10s</div>
-            <div class="sfdemo-banner-saved">&#9201; 7 hours saved by using Shootflow</div>
+            <div class="sfdemo-banner-check"><svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></svg></div>
+            <div class="sfdemo-banner-title">Full shoot delivered in 2 h 5 min</div>
+            <div class="sfdemo-banner-meta">Acme Co. &middot; Product Launch Day &middot; 1540 photos &middot; 12 videos</div>
+            <div class="sfdemo-banner-line">The editor received the first preview in <b>2 minutes</b> and can start editing.</div>
+            <div class="sfdemo-banner-line">The <b>34.6 GB</b> shoot compressed to <b>9.2 GB</b>.</div>
+            <div class="sfdemo-banner-line">Saved <b>73%</b> of internet usage.</div>
+            <div class="sfdemo-banner-line"><b>5 h 10 min</b> saved by using Shootflow.</div>
+            <div class="sfdemo-banner-notes"><span>Add shoot notes</span></div>
           </div>
         </div>
       </main>
@@ -4067,225 +3738,60 @@
     requestAnimationFrame(animate);
   })();
 
-  // ---------- Speed comparison animation (Shootflow vs traditional) ----------
-  // Two independent, continuously-looping, time-based animations running
-  // side by side. Shootflow: low-res leads and finishes early; full-res
-  // and the editor's progress are timed to reach 100% together, so the
-  // editor is never left waiting on files and files never sit waiting on
-  // an idle editor. Traditional: a single slow copy+upload phase, roughly
-  // 5x the total duration of the whole Shootflow run, with the editor
-  // shown idle the entire time since nothing is usable until it's all done.
+  // ---------- Speed comparison: one simple race ----------
+  // Both lanes run against the same clock. Real numbers from a real shoot:
+  // 317 min by hand (1 h 24 min + 3 h 53 min saved) vs 84 min with
+  // Shootflow, previews landing after 1 min. The clock is sped up so the
+  // whole thing plays in about 14 seconds, once, and holds the end state.
+  (function initRace() {
+    const root = document.getElementById('race');
+    if (!root) return;
+    const MANUAL = 317, SF = 84, PREVIEW = 1;
+    const DURATION = 14000;
+    const el = id => document.getElementById(id);
+    const clock = el('race-clock');
+    const rtUp = el('rt-up'), rtEd = el('rt-ed'), rtRes = el('rt-result');
+    const rsUp = el('rs-up'), rsEd = el('rs-ed'), rsRes = el('rs-result');
+    const stTrad = el('race-status-trad'), stSf = el('race-status-sf'), saved = el('race-saved');
+    const clamp = v => Math.max(0, Math.min(1, v));
+    const fmt = m => Math.floor(m / 60) + ' h ' + String(Math.floor(m % 60)).padStart(2, '0') + ' min';
 
-  (function initSpeedCompare() {
-    const panel = document.getElementById('speed-compare');
-    if (!panel) return;
-    // observe the actual comparison grid (where the bars live), not the
-    // whole section including its heading text above - the full section
-    // is tall enough that "50% of it visible" was rarely achievable in
-    // normal scrolling, which is why the bars stopped starting at all
-    const observeTarget = panel.querySelector('.compare-grid') || panel;
-
-    function fmtTime(ms) {
-      const totalSec = Math.floor(ms / 1000);
-      const m = Math.floor(totalSec / 60);
-      const s = totalSec % 60;
-      return m + ':' + String(s).padStart(2, '0');
+    function render(min) {
+      clock.textContent = fmt(min);
+      // by hand: upload crawls to the end; editor can't begin until then
+      rtUp.style.width = (clamp(min / MANUAL) * 100) + '%';
+      const tradDone = min >= MANUAL;
+      rtEd.style.width = tradDone ? '3%' : '0%';
+      rtRes.classList.toggle('show', tradDone);
+      stTrad.textContent = tradDone ? 'Finally uploaded. The editor is only starting now.' : 'Uploading the whole shoot by hand. The editor is waiting.';
+      // shootflow: full photos upload steadily; editor starts after previews land
+      rsUp.style.width = (clamp(min / SF) * 100) + '%';
+      rsEd.style.width = (clamp((min - PREVIEW) / (SF - PREVIEW)) * 100) + '%';
+      const sfDone = min >= SF;
+      rsRes.classList.toggle('show', sfDone);
+      stSf.textContent = sfDone ? 'Done. The client already has their photos.' : (min >= PREVIEW ? 'Previews landed. The editor is already working.' : 'Sending previews to the editor...');
+      saved.classList.toggle('show', sfDone);
     }
 
-    // starts false, not true - the IntersectionObserver's first callback
-    // fires asynchronously, so defaulting to true would let the animation
-    // begin counting elapsed time immediately on page load even if the
-    // panel is still off-screen below the fold. Starting false means the
-    // loop waits for a real "is this visible" answer before the low-res
-    // bar (or anything else in this panel) starts moving.
-    let panelVisible = false;
-    // rootMargin shrinks the effective viewport to a centered band, so
-    // this only counts as "visible" once the grid is genuinely in the
-    // middle of the screen - more reliable for a tall element than a
-    // flat area-based threshold, which can be difficult or impossible
-    // to satisfy if the element is taller than the viewport itself
-    const compareObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => { panelVisible = entry.isIntersecting; });
-    }, { threshold: 0.01, rootMargin: '-20% 0px -20% 0px' });
-    compareObserver.observe(observeTarget);
-
-    // ----- Traditional timeline (ms) -----
-    // The original method has no card-copy step of its own to show - the
-    // "copy" and "upload" are the same single manual transfer of the full-
-    // resolution originals, and it advances at a fixed, deliberately slow
-    // pace: 1% every 2 seconds, so the full upload takes 200 seconds.
-    const TRAD_MS_PER_PERCENT = 2000;
-    const TRAD_UPLOAD_DURATION = TRAD_MS_PER_PERCENT * 100; // 200,000ms = 200s
-
-    const tradUploadFill = document.getElementById('trad-upload-fill');
-    const tradUploadPct = document.getElementById('trad-upload-pct');
-    const tradWaitFill = document.getElementById('trad-wait-fill');
-    const tradWaitPct = document.getElementById('trad-wait-pct');
-    const tradElapsed = document.getElementById('trad-elapsed');
-    const tradFootnote = document.getElementById('trad-footnote');
-
-    let tradFinished = false;
-    let tradStart = null;
-    function runTraditional(ts) {
-      if (tradFinished) return; // finished - hold final state, no repeat
-
-      if (!panelVisible) {
-        tradStart = null;
-        requestAnimationFrame(runTraditional);
-        return;
-      }
-      if (!tradStart) tradStart = ts;
-      const elapsed = ts - tradStart;
-      const displayElapsed = Math.min(elapsed, TRAD_UPLOAD_DURATION);
-
-      tradElapsed.textContent = fmtTime(displayElapsed);
-
-      // linear: exactly 1% per TRAD_MS_PER_PERCENT ms, no easing - this is
-      // a manual transfer with no acceleration curve, just a flat crawl
-      const uploadPct = Math.min(100, Math.floor(displayElapsed / TRAD_MS_PER_PERCENT));
-      tradUploadFill.style.width = uploadPct + '%';
-      tradUploadPct.textContent = uploadPct + '%';
-
-      // editor stays fully idle the entire time - nothing is usable until
-      // the full shoot has finished uploading, so this bar has genuinely
-      // nothing to show and stays empty until the very end, when it snaps
-      // to full the moment the editor can finally start
-      const editorDone = displayElapsed >= TRAD_UPLOAD_DURATION - 50;
-      tradWaitFill.style.width = editorDone ? '100%' : '0%';
-      tradWaitFill.classList.toggle('ready', editorDone);
-      tradWaitPct.textContent = editorDone ? 'Can start now' : 'Idle';
-
-      if (elapsed >= TRAD_UPLOAD_DURATION) {
-        tradFinished = true;
-        tradFootnote.textContent = 'Shoot finished uploading - the editor is only starting now.';
-        return;
-      }
-
-      tradFootnote.textContent = "Editor can't start until the full shoot has finished uploading.";
-
-      requestAnimationFrame(runTraditional);
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let started = false;
+    function play() {
+      if (started) return;
+      started = true;
+      if (reduced) { render(MANUAL); return; }
+      let t0 = null;
+      (function frame(ts) {
+        if (t0 === null) t0 = ts;
+        const t = clamp((ts - t0) / DURATION);
+        render(t * MANUAL);
+        if (t < 1) requestAnimationFrame(frame);
+      })(performance.now());
     }
-    requestAnimationFrame(runTraditional);
-
-    // ----- Shootflow timeline (ms) -----
-    // Five stages in order: low-res proxy lands (editor can start), editor
-    // culls & edits the low-res set (finishes before full-res arrives),
-    // full-res photos sync to the studio (25% faster than the previous
-    // span), the editor re-applies their edits onto the full-res files
-    // once both the editing pass and the full-res transfer are done, and
-    // finally the studio receives the finished, edited high-res set - at
-    // which point the shoot is sent to the client.
-    const SF_LO_DURATION = 5000;       // low-res proxy upload
-    const SF_HI_START = 1200;          // full-res starts shortly after low-res begins
-    const SF_HI_DURATION = 44400 * 0.8; // full-res transfer span - 25% faster than the original baseline, plus a further 20% on top
-    const SF_HI_FINISH = SF_HI_START + SF_HI_DURATION;
-
-    const SF_EDIT_START = SF_LO_DURATION + 200; // editor starts culling just after low-res lands
-    const SF_EDIT_DURATION = 20000;             // editor culling & editing the low-res set - finishes well before full-res lands
-    const SF_EDIT_FINISH = SF_EDIT_START + SF_EDIT_DURATION;
-
-    // applying edits onto the high-res files can't start until both the
-    // editing pass is done AND the high-res files have actually arrived
-    const SF_APPLY_START = Math.max(SF_HI_FINISH, SF_EDIT_FINISH);
-    const SF_APPLY_DURATION = 1500; // editor applies edits to the high-res files - 1.5s
-    const SF_APPLY_FINISH = SF_APPLY_START + SF_APPLY_DURATION;
-
-    // "Sent to client" now fires the instant the apply-edits bar finishes -
-    // no extra hold - so there's no visible delay between the bar
-    // completing and its checkmark appearing
-    const SF_TOTAL = SF_APPLY_FINISH;
-
-    const sfLoFill = document.getElementById('cmp-lo-fill');
-    const sfLoPct = document.getElementById('cmp-lo-pct');
-    const sfHiFill = document.getElementById('cmp-hi-fill');
-    const sfHiPct = document.getElementById('cmp-hi-pct');
-    const sfEditFill = document.getElementById('cmp-edit-fill');
-    const sfEditPct = document.getElementById('cmp-edit-pct');
-    const sfApplyFill = document.getElementById('cmp-applyedits-fill');
-    const sfApplyPct = document.getElementById('cmp-applyedits-pct');
-    // "check-final-received" was removed - Sent to client is now the only
-    // checkmark for this stage of the run
-    const checkLoReady = document.getElementById('check-lo-ready');   // big checkmark: editor can start
-    const checkEditDone = document.getElementById('check-edit-done'); // big checkmark: sent to client
-    const cmpSavings = document.getElementById('cmp-savings');        // "5 hours saved" text
-    const sfElapsed = document.getElementById('sf-elapsed');
-    const checkVerify = document.getElementById('check-verify');
-    const checkRetry = document.getElementById('check-retry');
-    const checkNotify = document.getElementById('check-notify');
-    const cmpFootnote = document.getElementById('cmp-footnote');
-    const compareTagGood = document.querySelector('.compare-tag.good');
-
-    // progress moves at a constant rate for its whole duration - no
-    // deceleration curve near completion, so bars don't visibly slow down
-    // as they approach 100%
-    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
-
-    // once a shoot finishes, it stays finished - no restart/loop. This
-    // mirrors the traditional panel's "no need to repeat" behavior: it's
-    // a single completed run, not an endless cycle.
-    let sfFinished = false;
-    let sfStart = null;
-    function runShootflow(ts) {
-      if (sfFinished) return; // animation has completed - hold final state, no more frames needed
-
-      if (!panelVisible) {
-        sfStart = null;
-        requestAnimationFrame(runShootflow);
-        return;
-      }
-      if (!sfStart) sfStart = ts;
-      const elapsed = ts - sfStart;
-      const displayElapsed = Math.min(elapsed, SF_TOTAL);
-
-      sfElapsed.textContent = fmtTime(displayElapsed);
-
-      const loT = clamp01(elapsed / SF_LO_DURATION);
-      sfLoFill.style.width = (loT * 100) + '%';
-      sfLoPct.textContent = Math.round(loT * 100) + '%';
-      // big checkmark: appears the moment low-res has fully landed, since
-      // that's the point the editor can actually start working
-      checkLoReady.classList.toggle('show', elapsed >= SF_LO_DURATION);
-
-      const editT = clamp01((elapsed - SF_EDIT_START) / SF_EDIT_DURATION);
-      sfEditFill.style.width = (editT * 100) + '%';
-      sfEditPct.textContent = elapsed < SF_EDIT_START ? 'Waiting for low-res' : Math.round(editT * 100) + '%';
-
-      const hiT = clamp01((elapsed - SF_HI_START) / SF_HI_DURATION);
-      sfHiFill.style.width = (hiT * 100) + '%';
-      sfHiPct.textContent = Math.round(hiT * 100) + '%';
-
-      const applyT = clamp01((elapsed - SF_APPLY_START) / SF_APPLY_DURATION);
-      sfApplyFill.style.width = (applyT * 100) + '%';
-      sfApplyPct.textContent = elapsed < SF_APPLY_START ? 'Waiting' : Math.round(applyT * 100) + '%';
-
-      // error-check indicators light up at specific moments in the run
-      checkVerify.classList.toggle('active', elapsed > 3000 && elapsed < SF_TOTAL);
-      checkVerify.classList.toggle('done', elapsed >= SF_TOTAL);
-
-      checkRetry.classList.toggle('active', elapsed > 6000);
-      document.getElementById('check-retry-text').textContent = elapsed > 6000
-        ? 'Retry queue - 0 failed, all verified'
-        : 'Retry queue - 0 failed';
-
-      checkNotify.classList.toggle('done', elapsed >= SF_TOTAL - 400);
-      checkNotify.classList.toggle('active', elapsed >= SF_TOTAL - 400);
-
-      if (elapsed >= SF_TOTAL) {
-        // shoot is fully finished - hold this final state permanently,
-        // no repeat
-        sfFinished = true;
-        checkEditDone.classList.add('show'); // big checkmark: sent to client
-        cmpSavings.classList.add('show');    // "5 hours saved" text
-        compareTagGood.textContent = 'Shootflow - shoot finished';
-        cmpFootnote.textContent = 'Shoot finished - sent to the client, fully edited.';
-        return;
-      }
-
-      cmpFootnote.textContent = 'Editing finishes before full-res even lands - no dead time on either side.';
-
-      requestAnimationFrame(runShootflow);
-    }
-    requestAnimationFrame(runShootflow);
+    render(0);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) play(); }),
+        { threshold: 0.3 }).observe(root);
+    } else play();
   })();
 
   // ---------- Connection resume demo ----------
@@ -4558,110 +4064,40 @@
     requestAnimationFrame(animate);
   })();
 
-  // ---------- Hero stat animations ----------
-  // Three self-contained, continuously-looping visualizations that make
-  // the headline stats concrete rather than just showing static numbers:
-  // a traditional-vs-Shootflow speed bar comparison, a file visibly
-  // shrinking to illustrate compression, and a countdown clock ticking
-  // down from 5 minutes.
-  (function initStatAnimations() {
-    const strip = document.getElementById('stat-strip');
-    if (!strip) return;
-
-    let visible = false; // starts false - waits for a confirmed on-screen reading before animating
-    // threshold raised above the usual 0.01 used elsewhere: the stat
-    // strip sits inside the hero, which is already partly in view on
-    // load on many screens, so a low threshold would let it fire
-    // immediately rather than waiting until the user has genuinely
-    // scrolled to it. Lowered from 0.5 now that the strip holds 5 cards
-    // across two rows instead of 3 in one - the taller total area meant
-    // 50% visible was requiring the user to scroll much further down
-    // than actually necessary before the animation would start.
-    const obs = new IntersectionObserver(es => es.forEach(e => visible = e.isIntersecting), { threshold: 0.25 });
-    obs.observe(strip);
-
-    const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
-    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
-
-    // ---- Stat 1: speed comparison bars ----
-    const tradBar = document.getElementById('speed-bar-trad');
-    const sfBar = document.getElementById('speed-bar-sf');
-    const speedNum = document.getElementById('stat-num-speed');
-    const SPEED_PCT_TARGET = 250; // matches the "250% faster" claim
-    // traditional bar represents the baseline (100%); Shootflow's bar
-    // length is proportional to being 250% faster, i.e. 3.5x the baseline
-    const TRAD_BAR_MAX = 40;  // % width representing the traditional baseline
-    const SF_BAR_MAX = TRAD_BAR_MAX * (1 + SPEED_PCT_TARGET / 100); // 140% of baseline width -> scaled below to fit the track
-
-    // ---- New stat: 1,500 raw files - 7h without Shootflow vs 2h with ----
-    const transferBarTrad = document.getElementById('transfer-bar-trad');
-    const transferBarSf = document.getElementById('transfer-bar-sf');
-    const TRANSFER_TRAD_MAX = 85; // "without" bar reads as the long baseline
-    const TRANSFER_SF_MAX = TRANSFER_TRAD_MAX * (2.5 / 7); // Shootflow takes 2.5 of the 7 hours - proportionally shorter
-
-    // ---- New stat: editing starts in ~20 min vs the full 7h upload ----
-    const editstartBarTrad = document.getElementById('editstart-bar-trad');
-    const editstartBarSf = document.getElementById('editstart-bar-sf');
-    const EDITSTART_TRAD_MAX = 85; // "without" bar reads as the long baseline (the full 7h/420min wait)
-    const EDITSTART_SF_MAX = EDITSTART_TRAD_MAX * (20 / 420); // 20 minutes of the 420-minute (7h) wait - a sliver by comparison
-
-    // ---- Stat 2: shrinking file box ----
-    const shrinkAfter = document.getElementById('shrink-after');
-    const shrinkNum = document.getElementById('stat-num-shrink');
-    const SHRINK_PCT_TARGET = 70; // "70% smaller"
-
-    // ---- Stat 3: countdown clock ----
-    const clockFill = document.getElementById('clock-fill');
-    const clockCenter = document.getElementById('clock-center');
-    const CLOCK_CIRC = 264;
-    const CLOCK_DURATION_MS = 15 * 60 * 1000; // the clock counts down a full 15:00, sped up to fit a short demo cycle
-    const CLOCK_DEMO_DURATION = 3800; // ms - how long the countdown takes to play out, once
-
-    // ---- Shared, one-time animation (no loop) ----
-    const GROW_DURATION = 1600;  // bars/box animate in over this long
-    let finished = false;
-    let start = null;
-    function animate(ts) {
-      if (finished) return; // played through once already - hold final state, no more frames needed
-
-      if (!visible) { start = null; requestAnimationFrame(animate); return; }
-      if (!start) start = ts;
-      const elapsed = ts - start;
-      const growT = easeOutCubic(clamp01(elapsed / GROW_DURATION));
-
-      // stat 1: bars grow together, Shootflow's reaching much further
-      tradBar.style.width = (growT * TRAD_BAR_MAX) + '%';
-      sfBar.style.width = (growT * Math.min(100, SF_BAR_MAX)) + '%';
-      speedNum.textContent = Math.round(growT * SPEED_PCT_TARGET) + '%';
-
-      // new stat: 1,500 raw files transfer time comparison
-      transferBarTrad.style.width = (growT * TRANSFER_TRAD_MAX) + '%';
-      transferBarSf.style.width = (growT * TRANSFER_SF_MAX) + '%';
-
-      // new stat: time until editing can start
-      editstartBarTrad.style.width = (growT * EDITSTART_TRAD_MAX) + '%';
-      editstartBarSf.style.width = (growT * EDITSTART_SF_MAX) + '%';
-
-      // stat 2: file box shrinks down to 30% of its original size
-      shrinkAfter.classList.toggle('shrunk', growT > 0.05);
-      shrinkNum.textContent = Math.round(growT * SHRINK_PCT_TARGET) + '%';
-
-      // stat 3: countdown clock ticks down from 5:00 to 0:00 once
-      const clockT = clamp01(elapsed / CLOCK_DEMO_DURATION);
-      const remainingMs = Math.max(0, CLOCK_DURATION_MS * (1 - clockT));
-      const mins = Math.floor(remainingMs / 60000);
-      const secs = Math.floor((remainingMs % 60000) / 1000);
-      clockCenter.textContent = mins + ':' + String(secs).padStart(2, '0');
-      clockFill.style.strokeDashoffset = CLOCK_CIRC * clockT;
-
-      if (elapsed >= CLOCK_DEMO_DURATION && elapsed >= GROW_DURATION) {
-        finished = true;
-        return;
-      }
-
-      requestAnimationFrame(animate);
+  // ---------- Hero stats card ----------
+  // Plays once when the card scrolls into view: the check pops in, the
+  // headline time counts up, then each stat line fades in and counts up.
+  (function initHeroStats() {
+    const card = document.getElementById('dl-done');
+    if (!card) return;
+    const lines = card.querySelectorAll('.dl-line');
+    const el = id => document.getElementById(id);
+    const fmtHM = m => Math.floor(m / 60) + ' h ' + String(Math.round(m % 60)).padStart(2, '0') + ' min';
+    const counters = [
+      { node: el('dl-total'),     to: 84,   fmt: v => fmtHM(v) },
+      { node: el('dl-gb-before'), to: 41.2, fmt: v => v.toFixed(1) + ' GB' },
+      { node: el('dl-gb-after'),  to: 10.9, fmt: v => v.toFixed(1) + ' GB' },
+      { node: el('dl-pct'),       to: 74,   fmt: v => Math.round(v) + '%' },
+      { node: el('dl-saved'),     to: 233,  fmt: v => fmtHM(v) }
+    ];
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    function run() {
+      card.classList.add('go');
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      lines.forEach((l, i) => setTimeout(() => l.classList.add('show'), reduced ? 0 : 700 + i * 450));
+      if (reduced) { counters.forEach(c => c.node.textContent = c.fmt(c.to)); return; }
+      const t0 = performance.now();
+      (function frame(now) {
+        const t = Math.min(1, (now - t0) / 2200);
+        counters.forEach(c => c.node.textContent = c.fmt(c.to * ease(t)));
+        if (t < 1) requestAnimationFrame(frame);
+      })(t0);
     }
-    requestAnimationFrame(animate);
+    counters.forEach(c => c.node.textContent = c.fmt(0));
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.disconnect(); run(); } }), { threshold: 0.35 });
+      io.observe(card);
+    } else run();
   })();
 
   // ---------- Shoot stats section ----------
