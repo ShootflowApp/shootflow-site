@@ -597,7 +597,7 @@
       transform:scale(1.22);
     }
     .net-node-label.hiw-node-label{
-      font-size:20px; /* keep the larger size on mobile - this reduction is desktop-only */
+      font-size:14px; /* smaller on phones so the crowd's labels stop colliding */
     }
     /* the whole map is scaled up ~50% specifically on mobile, so nodes,
        labels and captions sit further apart from each other rather than
@@ -640,6 +640,25 @@
     .hiw-node-caption{
       font-size:0.48rem;
     }
+    /* status panels used to sit on top of the nodes (pixel offsets from a
+       node that is tiny on a phone), covering labels and spilling off the
+       edge. On a phone they dock in the clear space instead: editor and
+       high-res side by side under the diagram, photographer note above it.
+       The stage is scaled 1.3x around its centre, so only the middle ~78%
+       of its width is on screen: everything stays inside 13%..87%. */
+    .hiw-dock-left, .hiw-dock-right, .hiw-dock-top{
+      transform:none; margin:0; box-sizing:border-box;
+    }
+    .hiw-dock-left.show, .hiw-dock-right.show, .hiw-dock-top.show{transform:none;}
+    .hiw-dock-left{left:13% !important; right:auto !important; top:auto !important; bottom:4% !important; width:36% !important;}
+    .hiw-editor-panel-multi.hiw-dock-left{bottom:15% !important;}
+    .hiw-editor-panel-multi .hiw-editor-rows > :nth-child(n+3){display:none;}
+    .hiw-dock-right{left:auto !important; right:13% !important; top:auto !important; bottom:4% !important; width:36% !important;}
+    .hiw-dock-top{left:50% !important; top:11% !important; bottom:auto !important; width:64% !important; margin-left:-32%;}
+    .hiw-editor-panel-label{font-size:0.5rem;}
+    .hiw-editor-row-label{font-size:0.46rem;}
+    .hiw-editor-row-pct{font-size:0.44rem;}
+    .hiw-editor-panel-status{font-size:0.52rem;}
   }
 
   /* ---------- SHOOT STATS ---------- */
@@ -2463,6 +2482,9 @@
     // The first photographer (used for the solo intro sequence) gets a
     // fixed bottom-center position instead of a randomized one, so the
     // intro always reads the same way regardless of the random scatter.
+    // on a phone the status panels dock under the diagram, so the crowd is kept higher up
+    const IS_PHONE = window.matchMedia && window.matchMedia('(max-width:720px)').matches;
+    const MAX_CROWD_Y = IS_PHONE ? 500 : 600;
     const MIN_PHOTOGRAPHER_Y = 175; // keeps everyone clear of the client node, its divider and captions near the top
     // shared position-randomizer, reused both for the initial layout
     // below AND later to relocate a photographer to a fresh spot once
@@ -2474,7 +2496,7 @@
       const radius = 210 + Math.random() * 90; // 210-300, varying distance from center
       return {
         x: CENTER.x + Math.cos(angle) * radius,
-        y: Math.max(MIN_PHOTOGRAPHER_Y, CENTER.y + Math.sin(angle) * radius * 0.9 + 40),
+        y: Math.min(MAX_CROWD_Y, Math.max(MIN_PHOTOGRAPHER_Y, CENTER.y + Math.sin(angle) * radius * 0.9 + 40)),
       };
     }
     for (let i = 0; i < photoCount; i++) {
@@ -2493,7 +2515,7 @@
     // scatter above, using a different angular offset so they don't
     // land in the same spots as the photographers themselves.
     const scatteredClients = [];
-    const MAX_SCATTERED_Y = 600; // keeps everyone clear of the bottom canvas edge
+    const MAX_SCATTERED_Y = MAX_CROWD_Y; // keeps everyone clear of the bottom canvas edge
     for (let i = 0; i < photoCount - 1; i++) {
       const baseAngle = (Math.PI * 2 * i) / (photoCount - 1) + Math.PI / 2 + (Math.PI / (photoCount - 1));
       const angleJitter = (Math.random() - 0.5) * (Math.PI * 2 / (photoCount - 1)) * 0.7;
@@ -2618,7 +2640,7 @@
     // editor progress panel (HTML overlay, positioned via JS to track the
     // photo editor node's on-screen position)
     const editorPanel = document.createElement('div');
-    editorPanel.className = 'hiw-editor-panel hiw-editor-panel-multi';
+    editorPanel.className = 'hiw-editor-panel hiw-editor-panel-multi hiw-dock-left';
     editorPanel.innerHTML = `
       <div class="hiw-editor-panel-label">Editing progress</div>
       <div class="hiw-editor-rows" id="hiw-editor-rows"></div>
@@ -2632,7 +2654,7 @@
     // Only one of these panels is ever visible at a time: this one hides
     // itself right before the editing-progress panel appears.
     const loResPanel = document.createElement('div');
-    loResPanel.className = 'hiw-editor-panel';
+    loResPanel.className = 'hiw-editor-panel hiw-dock-left';
     loResPanel.innerHTML = `
       <div class="hiw-editor-panel-label">Low-res raw proxies</div>
       <div class="hiw-editor-panel-status">Sent to editor</div>
@@ -2644,7 +2666,7 @@
     // runs concurrently with the editing-progress panel, since the two
     // things are genuinely happening at the same time
     const hiResPanel = document.createElement('div');
-    hiResPanel.className = 'hiw-editor-panel';
+    hiResPanel.className = 'hiw-editor-panel hiw-dock-right';
     hiResPanel.innerHTML = `
       <div class="hiw-editor-panel-label">High-res originals</div>
       <div class="hiw-editor-panel-status">Sending to studio</div>
@@ -2655,7 +2677,7 @@
     // - the photographer shooting on site - shown briefly (about a
     // second) before the low-res panel above takes its place
     const photographerPanel = document.createElement('div');
-    photographerPanel.className = 'hiw-editor-panel hiw-editor-panel-wide';
+    photographerPanel.className = 'hiw-editor-panel hiw-editor-panel-wide hiw-dock-top';
     photographerPanel.innerHTML = `
       <div class="hiw-editor-panel-label">Photographer</div>
       <div class="hiw-editor-panel-status">Using the Shootflow app to send the shoot</div>
