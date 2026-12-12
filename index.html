@@ -345,320 +345,54 @@
     }
   }
 
-  /* ---------- HOW IT WORKS (scroll intro + walkthrough) ---------- */
-  .hiw-section{
-    position:relative;
-    z-index:1;
-    height:220vh; /* enough runway for the sticky pin to hold through the automatic playback, without requiring excessive scrolling */
-  }
-  .hiw-sticky{
-    position:sticky;
-    top:0;
-    height:100vh;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    overflow:hidden;
-  }
-
-  .hiw-stage{
-    position:relative;
-    width:min(2200px, 99vw);
-    height:min(1100px, 92vh);
-  }
-  .hiw-stage svg{
-    width:100%;
-    height:100%;
-    display:block;
-    overflow:visible;
-  }
-
-  /* editor progress-bar UI, drawn as an HTML overlay positioned to sit
-     next to the editor nodes rather than inside the SVG, so real text
-     rendering and a real progress bar can be used */
-  .hiw-editor-panel{
-    position:absolute;
-    width:150px;
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:10px;
-    padding:10px 12px;
-    opacity:0;
-    transform:translateY(6px);
-    transition:opacity .35s ease, transform .35s ease;
-    pointer-events:none;
-    z-index:4;
-  }
-  .hiw-editor-panel.show{
-    opacity:1;
-    transform:translateY(0);
-  }
-  .hiw-editor-panel-wide{
-    width:190px;
-  }
-  .hiw-editor-panel-multi{
-    width:150px;
-  }
-  .hiw-editor-panel-label{
-    font-family:'JetBrains Mono',monospace;
-    font-size:0.62rem;
-    color:var(--text-mute);
-    margin-bottom:6px;
-  }
-  /* one row per shoot currently being edited - several can be present
-     at once, since the editor works on multiple shoots in parallel */
-  .hiw-editor-rows{
-    display:flex;
-    flex-direction:column;
-    gap:8px;
-  }
-  .hiw-editor-row-label{
-    font-family:'JetBrains Mono',monospace;
-    font-size:0.58rem;
-    color:var(--text-mute);
-    margin-bottom:3px;
-  }
-  .hiw-editor-row-track{
-    height:4px;
-    border-radius:100px;
-    background:var(--line);
-    overflow:hidden;
-  }
-  .hiw-editor-row-fill{
-    height:100%;
-    border-radius:100px;
-    width:0%;
-    background:linear-gradient(90deg, #7a6ee6, var(--indigo-bright));
-  }
-  .hiw-editor-row-pct{
-    font-family:'JetBrains Mono',monospace;
-    font-size:0.56rem;
-    color:var(--text-mute);
-    margin-top:3px;
-    text-align:right;
-  }
-  .hiw-editor-panel-status{
-    font-family:'JetBrains Mono',monospace;
-    font-size:0.68rem;
-    color:var(--cyan);
-    display:flex;
-    align-items:flex-start;
-    gap:6px;
-    line-height:1.4;
-  }
-  .hiw-editor-panel-status::before{
-    content:'';
-    width:6px; height:6px;
-    border-radius:50%;
-    background:var(--cyan);
-    box-shadow:0 0 6px var(--cyan);
-    flex-shrink:0;
-    margin-top:4px;
-  }
-
-  .hiw-node-caption{
-    position:absolute;
-    text-align:center;
-    font-family:'JetBrains Mono',monospace;
-    font-size:0.72rem;
-    color:var(--cyan);
-    opacity:0;
-    transform:translateY(-6px);
-    transition:opacity .4s ease, transform .4s ease;
-    pointer-events:none;
-    z-index:6;
-    max-width:220px;
-  }
-  /* short leader line connecting a caption to the node it describes -
-     length and rotation are set inline per-instance via JS, matching
-     each caption's specific offset from its node */
-  .hiw-node-connector{
-    position:absolute;
-    height:1px;
-    background:linear-gradient(90deg, var(--cyan), rgba(52,193,201,0.15));
-    opacity:0;
-    transition:opacity .4s ease;
-    pointer-events:none;
-    z-index:5;
-  }
-  .hiw-node-connector.show{
-    opacity:0.7;
-  }
-  /* delivery "impact" moment - a brief scale bounce on the client node
-     itself, an expanding ring burst, and a bold confirmation label, all
-     firing together the instant the shoot actually arrives */
-  .hiw-client-bounce{
-    animation:hiwClientBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-    transform-origin:center;
-    transform-box:fill-box;
-  }
-  @keyframes hiwClientBounce{
-    0%{transform:scale(1);}
-    40%{transform:scale(1.35);}
-    100%{transform:scale(1);}
-  }
-  .hiw-delivery-burst{
-    fill:none;
-    stroke:#3fd48a;
-    stroke-width:2.5;
-    opacity:0;
-  }
-  .hiw-delivery-burst.fire{
-    animation:hiwDeliveryBurst 0.9s ease-out;
-  }
-  @keyframes hiwDeliveryBurst{
-    0%{r:36; opacity:0.9; stroke-width:3;}
-    100%{r:90; opacity:0; stroke-width:0.5;}
-  }
-  .hiw-delivered-label{
-    position:absolute;
-    text-align:center;
-    font-family:'Space Grotesk',sans-serif;
-    font-size:1.15rem;
-    font-weight:700;
-    color:#3fd48a;
-    text-shadow:0 0 18px rgba(63,212,138,0.6);
-    opacity:0;
-    transform:translateY(8px) scale(0.9);
-    transition:opacity .4s ease, transform .4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    pointer-events:none;
-    z-index:9;
-    white-space:nowrap;
-  }
-  .hiw-delivered-label.show{
-    opacity:1;
-    transform:translateY(0) scale(1);
-  }
-  /* the "this happens in the background" text beat shown between the
-     solo delivery and the crowd sequence starting - a slim bar anchored
-     to the bottom of the viewport rather than a full overlay, so it
-     never covers any part of the animation above it */
-  .hiw-beat{
-    position:absolute;
-    left:0; right:0;
-    bottom:0;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    text-align:center;
-    padding:22px 40px 28px;
-    background:linear-gradient(180deg, rgba(5,7,12,0) 0%, var(--panel) 40%);
-    opacity:0;
-    transform:translateY(12px);
-    pointer-events:none;
-    transition:opacity .4s ease, transform .4s ease;
-    z-index:10;
-  }
-  .hiw-beat.show{
-    opacity:1;
-    transform:translateY(0);
-  }
-  .hiw-beat-title{
-    font-family:'Space Grotesk',sans-serif;
-    font-size:clamp(1.05rem,2vw,1.3rem);
-    font-weight:600;
-    color:var(--text);
-    margin-bottom:6px;
-  }
-  .hiw-beat-text{
-    font-size:0.84rem;
-    color:var(--text-dim);
-    max-width:480px;
-    line-height:1.45;
-  }
-  .hiw-node-caption.show{
-    opacity:1;
-    transform:translateY(0);
-  }
-  /* nodes scaled down a bit on desktop - the transform:scale() approach
-     (rather than editing the JS-side radii directly, which are the
-     shared baseline both desktop and mobile build from) keeps this
-     purely a desktop-only visual adjustment; mobile's own scale-UP rule
-     inside the breakpoint below takes over at narrower viewports and is
-     unaffected by this */
-  @media (min-width:721px){
-    .hiw-node-badge{
-      transform:scale(0.8);
-    }
-  }
-
-  @media (max-width:720px){
-    .hiw-stage{height:min(600px, 78vh);}
-    .hiw-editor-panel{width:120px; padding:8px 10px;}
-    .hiw-editor-panel-wide{width:150px;}
-    .hiw-editor-panel-multi{width:120px;}
-    /* the node badges (circle + icon, not the label) are sized down as
-       the new desktop baseline below - this restores them to their
-       original size specifically on mobile, where the smaller badges
-       weren't the goal */
-    .hiw-node-badge{
-      transform:scale(1.22);
-    }
-    .net-node-label.hiw-node-label{
-      font-size:14px; /* smaller on phones so the crowd's labels stop colliding */
-    }
-    /* the whole map is scaled up ~50% specifically on mobile, so nodes,
-       labels and captions sit further apart from each other rather than
-       feeling cramped on a narrow screen - applied to .hiw-stage itself
-       (not just the SVG) so the HTML overlay panels/captions, which are
-       positioned as percentages of .hiw-stage, scale and stay aligned
-       with their nodes rather than drifting out of place. .hiw-sticky's
-       overflow:hidden safely clips anything that spills past the
-       visible area.
-    */
-    .hiw-stage{
-      transform:scale(1.3);
-      transform-origin:center center;
-    }
-    /* the 1.5x stage scale above amplifies EVERYTHING inside it,
-       including text that doesn't need to be that much bigger - nodes
-       benefit from being larger and easier to tap, but dense info text
-       in the small status boxes and the closing message just becomes
-       oversized. These counter-scale back down so the diagram spreads
-       out more while the text stays readable at a normal size. */
-    .hiw-beat-title{
-      font-size:0.8rem;
-    }
-    .hiw-beat-text{
-      font-size:0.62rem;
-      max-width:280px;
-    }
-    .hiw-editor-panel-label{
-      font-size:0.44rem;
-    }
-    .hiw-editor-row-label{
-      font-size:0.4rem;
-    }
-    .hiw-editor-row-pct{
-      font-size:0.38rem;
-    }
-    .hiw-editor-panel-status{
-      font-size:0.46rem;
-    }
-    .hiw-node-caption{
-      font-size:0.48rem;
-    }
-    /* status panels used to sit on top of the nodes (pixel offsets from a
-       node that is tiny on a phone), covering labels and spilling off the
-       edge. On a phone they dock in the clear space instead: editor and
-       high-res side by side under the diagram, photographer note above it.
-       The stage is scaled 1.3x around its centre, so only the middle ~78%
-       of its width is on screen: everything stays inside 13%..87%. */
-    .hiw-dock-left, .hiw-dock-right, .hiw-dock-top{
-      transform:none; margin:0; box-sizing:border-box;
-    }
-    .hiw-dock-left.show, .hiw-dock-right.show, .hiw-dock-top.show{transform:none;}
-    .hiw-dock-left{left:13% !important; right:auto !important; top:auto !important; bottom:4% !important; width:36% !important;}
-    .hiw-editor-panel-multi.hiw-dock-left{bottom:15% !important;}
-    .hiw-editor-panel-multi .hiw-editor-rows > :nth-child(n+3){display:none;}
-    .hiw-dock-right{left:auto !important; right:13% !important; top:auto !important; bottom:4% !important; width:36% !important;}
-    .hiw-dock-top{left:50% !important; top:11% !important; bottom:auto !important; width:64% !important; margin-left:-32%;}
-    .hiw-editor-panel-label{font-size:0.5rem;}
-    .hiw-editor-row-label{font-size:0.46rem;}
-    .hiw-editor-row-pct{font-size:0.44rem;}
-    .hiw-editor-panel-status{font-size:0.52rem;}
+  /* ---------- HOW IT WORKS: three simple steps ---------- */
+  .hiw3{padding:90px 0 70px;position:relative;z-index:1;}
+  .hiw3-grid{display:grid;grid-template-columns:1fr 36px 1fr 36px 1fr;align-items:stretch;gap:0;margin-top:44px;}
+  .hiw3-step{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 20px 24px;display:flex;flex-direction:column;opacity:0.4;transform:translateY(8px);transition:opacity .6s, transform .6s, border-color .6s, box-shadow .6s;}
+  .hiw3-step.on{opacity:1;transform:none;border-color:rgba(52,193,201,0.45);box-shadow:0 0 40px -12px rgba(52,193,201,0.3);}
+  .hiw3-num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:rgba(52,193,201,0.12);border:1px solid rgba(52,193,201,0.4);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-size:0.85rem;font-weight:700;margin-bottom:12px;}
+  .hiw3-step h3{font-size:1.25rem;font-weight:600;margin-bottom:6px;}
+  .hiw3-step > p{font-size:0.9rem;color:var(--text-dim);line-height:1.55;margin-bottom:18px;}
+  .hiw3-arrow{display:flex;align-items:center;justify-content:center;color:var(--text-mute);transition:color .6s;}
+  .hiw3-arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .hiw3-arrow.on{color:var(--cyan);}
+  /* the little app screens */
+  .hiw3-screen{margin-top:auto;background:#1A202C;border:1px solid #2D3748;border-radius:10px;padding:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;min-height:190px;}
+  .hiw3-bar{display:flex;gap:6px;margin-bottom:10px;}
+  .hiw3-bar span{width:8px;height:8px;border-radius:50%;background:#FF5F57;}
+  .hiw3-bar span:nth-child(2){background:#FEBC2E;}
+  .hiw3-bar span:nth-child(3){background:#28C840;}
+  .hiw3-job{background:#2D3748;border:1px solid #4A5568;border-radius:7px;padding:9px 11px;margin-bottom:10px;}
+  .hiw3-job small{display:block;font-size:0.62rem;color:#A0AEC0;}
+  .hiw3-job b{display:block;font-size:0.82rem;color:#F7FAFC;}
+  .hiw3-job span.sub{font-size:0.7rem;color:#A0AEC0;}
+  .hiw3-badge{display:inline-block;margin-top:6px;font-size:0.6rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;padding:2px 7px;border-radius:5px;background:rgba(66,153,225,0.18);color:#90CDF4;transition:background .4s,color .4s;}
+  .hiw3-badge.amber{background:rgba(237,137,54,0.18);color:#FBD38D;}
+  .hiw3-badge.purple{background:rgba(159,122,234,0.18);color:#D6BCFA;}
+  .hiw3-badge.green{background:rgba(72,187,120,0.2);color:#9AE6B4;}
+  .hiw3-row{font-size:0.74rem;color:#CBD5E0;display:flex;justify-content:space-between;margin-bottom:4px;}
+  .hiw3-track{height:7px;border-radius:100px;background:#2D3748;overflow:hidden;margin-bottom:10px;}
+  .hiw3-fill{height:100%;width:0%;border-radius:100px;background:#38B2AC;}
+  .hiw3-fill.purple{background:#805AD5;}
+  .hiw3-tick{font-size:0.74rem;color:#68D391;opacity:0;transform:translateY(4px);transition:opacity .4s, transform .4s;margin-bottom:3px;}
+  .hiw3-tick.show{opacity:1;transform:none;}
+  .hiw3-gallery-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:0.8rem;font-weight:700;color:#F7FAFC;}
+  .hiw3-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:9px;}
+  .hiw3-tile{aspect-ratio:4/3;border-radius:5px;opacity:0;transform:scale(0.7);transition:opacity .35s, transform .35s cubic-bezier(0.34,1.56,0.64,1);}
+  .hiw3-tile.show{opacity:1;transform:none;}
+  .hiw3-tile:nth-child(1){background:linear-gradient(135deg,#4a6fa5,#2c3e63);}
+  .hiw3-tile:nth-child(2){background:linear-gradient(135deg,#b8875f,#6b4a33);}
+  .hiw3-tile:nth-child(3){background:linear-gradient(135deg,#5fa59a,#2f5c55);}
+  .hiw3-tile:nth-child(4){background:linear-gradient(135deg,#8a6fb5,#4a3a66);}
+  .hiw3-tile:nth-child(5){background:linear-gradient(135deg,#c9a24a,#7a5f22);}
+  .hiw3-tile:nth-child(6){background:linear-gradient(135deg,#5a8fc9,#2f4f73);}
+  .hiw3-link{font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:#81E6D9;opacity:0;transition:opacity .5s;}
+  .hiw3-link.show{opacity:1;}
+  .hiw3-foot{text-align:center;margin:30px auto 0;max-width:640px;font-size:0.95rem;color:var(--text-dim);line-height:1.6;}
+  @media (max-width:900px){
+    .hiw3-grid{grid-template-columns:1fr;gap:0;}
+    .hiw3-arrow{height:34px;}
+    .hiw3-arrow svg{transform:rotate(90deg);}
   }
 
   /* ---------- SHOOT STATS ---------- */
@@ -1554,54 +1288,59 @@
 </section>
 
 <!-- HOW IT WORKS -->
-<section class="hiw-section" id="how-it-works">
-  <div class="hiw-sticky">
-
-    <div class="hiw-stage">
-      <svg id="hiw-svg" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <radialGradient id="hiwGlowStudio" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#34C1C9" stop-opacity="0.55"/>
-            <stop offset="100%" stop-color="#34C1C9" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="hiwGlowEditor" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#5B3FD6" stop-opacity="0.4"/>
-            <stop offset="100%" stop-color="#5B3FD6" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="hiwGlowPhoto" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#5B3FD6" stop-opacity="0.4"/>
-            <stop offset="100%" stop-color="#5B3FD6" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="hiwGlowClient" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#3fd48a" stop-opacity="0.45"/>
-            <stop offset="100%" stop-color="#3fd48a" stop-opacity="0"/>
-          </radialGradient>
-          <filter id="hiwSoftGlow" x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur stdDeviation="4" result="blur"/>
-            <feMerge>
-              <feMergeNode in="blur"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
-        </defs>
-
-        <g id="hiw-connection-lines"></g>
-        <g id="hiw-pulse-layer"></g>
-        <g id="hiw-editor-ui"></g>
-        <g id="hiw-client-separator"></g>
-        <g id="hiw-client-node"></g>
-        <g id="hiw-studio-node"></g>
-        <g id="hiw-editor-nodes"></g>
-        <g id="hiw-photo-nodes"></g>
-      </svg>
+<section class="hiw3" id="how-it-works">
+  <div class="wrap">
+    <div class="section-head reveal" style="text-align:center;margin-left:auto;margin-right:auto;">
+      <div class="kicker" style="justify-content:center;display:flex;">// how it works</div>
+      <h2>From card to client in three steps</h2>
+      <p style="margin-left:auto;margin-right:auto;">No uploading by hand and no waiting. Each step starts by itself as soon as the one before it is ready.</p>
     </div>
+
+    <div class="hiw3-grid" id="hiw3">
+      <div class="hiw3-step" id="hiw3-s1">
+        <div class="hiw3-num">1</div>
+        <h3>The photographer drops in the card</h3>
+        <p>Shootflow copies the photos, makes small previews and sends them on, while the photographer is still on site.</p>
+        <div class="hiw3-screen">
+          <div class="hiw3-bar"><span></span><span></span><span></span></div>
+          <div class="hiw3-job"><small>Sending to Fernwood Studio</small><b>Acme Co.</b><span class="sub">Staff Portraits</span><br><span class="hiw3-badge" id="h1-badge">Copying</span></div>
+          <div class="hiw3-row"><span id="h1-label">Copying photos</span><span id="h1-count">0 of 1861</span></div>
+          <div class="hiw3-track"><div class="hiw3-fill" id="h1-fill"></div></div>
+          <div class="hiw3-tick" id="h1-t1">&#10003; Previews sent to the editor</div>
+          <div class="hiw3-tick" id="h1-t2">&#10003; You can remove the memory card</div>
+        </div>
+      </div>
+      <div class="hiw3-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="hiw3-step" id="hiw3-s2">
+        <div class="hiw3-num">2</div>
+        <h3>The editor starts within minutes</h3>
+        <p>The editor is told straight away and starts culling and editing the previews. They don't wait for the full upload.</p>
+        <div class="hiw3-screen">
+          <div class="hiw3-bar"><span></span><span></span><span></span></div>
+          <div class="hiw3-job"><small>Acme Co.</small><b>Staff Portraits</b><span class="sub">1861 photos</span><br><span class="hiw3-badge amber" id="h2-badge">Needs culling</span></div>
+          <div class="hiw3-row"><span id="h2-label">Culling progress</span><span id="h2-pct">0%</span></div>
+          <div class="hiw3-track"><div class="hiw3-fill purple" id="h2-fill"></div></div>
+          <div class="hiw3-tick" id="h2-t1">&#10003; Editor notified after 1 minute</div>
+          <div class="hiw3-tick" id="h2-t2">&#10003; Edits applied to the full-quality photos</div>
+        </div>
+      </div>
+      <div class="hiw3-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="hiw3-step" id="hiw3-s3">
+        <div class="hiw3-num">3</div>
+        <h3>The client gets their photos</h3>
+        <p>The finished photos land in a client gallery on your own link. The studio and photographer are told it is done.</p>
+        <div class="hiw3-screen">
+          <div class="hiw3-bar"><span></span><span></span><span></span></div>
+          <div class="hiw3-gallery-title"><span>Staff Portraits</span><span class="hiw3-badge green" style="margin:0;">Sent to client</span></div>
+          <div class="hiw3-tiles"><div class="hiw3-tile"></div><div class="hiw3-tile"></div><div class="hiw3-tile"></div><div class="hiw3-tile"></div><div class="hiw3-tile"></div><div class="hiw3-tile"></div></div>
+          <div class="hiw3-link" id="h3-link">photos.yourstudio.com/acme-staff-portraits</div>
+        </div>
+      </div>
+    </div>
+    <p class="hiw3-foot">Behind the scenes the full-quality photos keep uploading, are checked file by file, and replace the previews. Anything that fails is retried automatically.</p>
   </div>
 </section>
 
-<!-- HOW IT WORKS SUMMARY - appears in normal flow right after the pinned
-     section above releases, so the finished map stays visible while
-     scrolling through the how-it-works section, then this follows on
-     immediately underneath rather than overlaying on top of it -->
 <!-- HUB & SPOKE NETWORK -->
 <section class="network-section" id="network">
   <div class="wrap">
@@ -2437,899 +2176,61 @@
   // lines draw themselves in as a photographer becomes active and retract
   // when it goes idle.
 
-  // ---------- How it works: scroll intro + one-shot walkthrough ----------
-  // A pinned, scroll-scrubbed section (same sticky mechanism as the live
-  // pipeline below) that introduces the studio, photo editor and video
-  // editor nodes one at a time as the user scrolls, then - once the
-  // intro is fully scrolled through - plays a single detailed walkthrough
-  // of a real shoot moving through the whole system: photographers
-  // appear, low-res goes to the editor while high-res and video stream in
-  // parallel, the editor's progress bar climbs, edits get applied to the
-  // finished high-res files, and the finished shoot reaches the client.
-  // The walkthrough plays once and holds on a closing summary, rather
-  // than looping like the ambient network animation further down.
-  (function initHowItWorks() {
-    const section = document.getElementById('how-it-works');
-    const svg = document.getElementById('hiw-svg');
-    if (!section || !svg) return;
-
-    const W = 900, H = 620;
-    const CENTER = { x: W / 2, y: H / 2 };
-
-    const svgNS = 'http://www.w3.org/2000/svg';
-    const lineLayer = document.getElementById('hiw-connection-lines');
-    const pulseLayer = document.getElementById('hiw-pulse-layer');
-    const studioLayer = document.getElementById('hiw-studio-node');
-    const editorLayer = document.getElementById('hiw-editor-nodes');
-    const photoLayer = document.getElementById('hiw-photo-nodes');
-    const clientLayer = document.getElementById('hiw-client-node');
-    const clientSeparatorLayer = document.getElementById('hiw-client-separator');
-    const editorUiLayer = document.getElementById('hiw-editor-ui');
-    const stage = svg.closest('.hiw-stage');
-
-    // ---- node positions ----
-    const studio = { x: CENTER.x, y: CENTER.y, icon: '🏢', name: 'Your Photo Studio' };
-    const photoEditor = { x: CENTER.x - 130, y: CENTER.y - 70, icon: '🖥️', name: 'Photo Editor' };
-    const videoEditor = { x: CENTER.x + 130, y: CENTER.y - 70, icon: '🎬', name: 'Video Editor' };
-    const client = { x: CENTER.x, y: 20, icon: '📦', name: 'Client' };
-
-    const photoCount = 6;
-    const photographers = [];
-    // scattered rather than a perfect ring - each photographer gets an
-    // evenly-spread base angle (so they don't cluster or overlap) with
-    // randomized jitter on both angle and distance, so the crowd reads as
-    // photographers spread out around the venue rather than a neat circle.
-    // The first photographer (used for the solo intro sequence) gets a
-    // fixed bottom-center position instead of a randomized one, so the
-    // intro always reads the same way regardless of the random scatter.
-    // on a phone the status panels dock under the diagram, so the crowd is kept higher up
-    const IS_PHONE = window.matchMedia && window.matchMedia('(max-width:720px)').matches;
-    const MAX_CROWD_Y = IS_PHONE ? 500 : 600;
-    const MIN_PHOTOGRAPHER_Y = 175; // keeps everyone clear of the client node, its divider and captions near the top
-    // shared position-randomizer, reused both for the initial layout
-    // below AND later to relocate a photographer to a fresh spot once
-    // they fade out after a shoot or two
-    function randomPhotographerPos(i, photoCount) {
-      const baseAngle = (Math.PI * 2 * i) / photoCount + Math.PI / 2;
-      const angleJitter = (Math.random() - 0.5) * (Math.PI * 2 / photoCount) * 0.7;
-      const angle = baseAngle + angleJitter;
-      const radius = 210 + Math.random() * 90; // 210-300, varying distance from center
-      return {
-        x: CENTER.x + Math.cos(angle) * radius,
-        y: Math.min(MAX_CROWD_Y, Math.max(MIN_PHOTOGRAPHER_Y, CENTER.y + Math.sin(angle) * radius * 0.9 + 40)),
-      };
+  // ---------- How it works: three steps, played once ----------
+  (function initHiw3() {
+    const grid = document.getElementById('hiw3');
+    if (!grid) return;
+    const el = id => document.getElementById(id);
+    const steps = [el('hiw3-s1'), el('hiw3-s2'), el('hiw3-s3')];
+    const arrows = grid.querySelectorAll('.hiw3-arrow');
+    const tiles = grid.querySelectorAll('.hiw3-tile');
+    const clamp = v => Math.max(0, Math.min(1, v));
+    const T1 = 3200, T2 = 3200, T3 = 2200; // ms per step
+    function setFill(fill, f) { fill.style.width = (f * 100) + '%'; }
+    function finish() {
+      steps.forEach(s => s.classList.add('on')); arrows.forEach(a => a.classList.add('on'));
+      setFill(el('h1-fill'), 1); el('h1-count').textContent = '1861 of 1861'; el('h1-badge').textContent = 'Complete'; el('h1-badge').className = 'hiw3-badge green';
+      el('h1-label').textContent = 'Photos copied';
+      ['h1-t1','h1-t2','h2-t1','h2-t2'].forEach(i => el(i).classList.add('show'));
+      setFill(el('h2-fill'), 1); el('h2-pct').textContent = '100%'; el('h2-badge').textContent = 'Edited'; el('h2-badge').className = 'hiw3-badge green';
+      tiles.forEach(t => t.classList.add('show')); el('h3-link').classList.add('show');
     }
-    for (let i = 0; i < photoCount; i++) {
-      if (i === 0) {
-        photographers.push({ id: 'hp0', x: CENTER.x, y: 560, icon: '📷' });
-        continue;
-      }
-      const pos = randomPhotographerPos(i, photoCount);
-      photographers.push({ id: 'hp' + i, x: pos.x, y: pos.y, icon: '📷' });
-    }
-
-    // scattered "new client" nodes for the crowd sequence - each of the
-    // rest-of-crowd photographers delivers to their own client, appearing
-    // wherever they land rather than all funneling into the single
-    // original client node. Same jitter approach as the photographer
-    // scatter above, using a different angular offset so they don't
-    // land in the same spots as the photographers themselves.
-    const scatteredClients = [];
-    const MAX_SCATTERED_Y = MAX_CROWD_Y; // keeps everyone clear of the bottom canvas edge
-    for (let i = 0; i < photoCount - 1; i++) {
-      const baseAngle = (Math.PI * 2 * i) / (photoCount - 1) + Math.PI / 2 + (Math.PI / (photoCount - 1));
-      const angleJitter = (Math.random() - 0.5) * (Math.PI * 2 / (photoCount - 1)) * 0.7;
-      const angle = baseAngle + angleJitter;
-      const radius = 230 + Math.random() * 90;
-      scatteredClients.push({
-        id: 'nc' + i,
-        x: CENTER.x + Math.cos(angle) * radius,
-        y: Math.max(MIN_PHOTOGRAPHER_Y, Math.min(MAX_SCATTERED_Y, CENTER.y + Math.sin(angle) * radius * 0.9 + 40)),
-        icon: '📦',
-        name: 'Client',
-      });
-    }
-
-    // ---- drawing helpers ----
-    function makeNodeGroup(layer, node, glowUrl, nodeClass, r, iconSize) {
-      const g = document.createElementNS(svgNS, 'g');
-      g.setAttribute('class', 'hiw-node-badge');
-      g.style.opacity = 0;
-      g.style.transition = 'opacity .4s ease';
-      // transform-origin needs the node's actual SVG-space center so any
-      // scaling applied to this badge (desktop-only sizing below) shrinks
-      // in place rather than shifting the node off its plotted position
-      g.style.transformBox = 'fill-box';
-      g.style.transformOrigin = 'center';
-
-      const glow = document.createElementNS(svgNS, 'circle');
-      glow.setAttribute('cx', node.x); glow.setAttribute('cy', node.y);
-      glow.setAttribute('r', r + 14);
-      glow.setAttribute('fill', glowUrl);
-      g.appendChild(glow);
-
-      const circle = document.createElementNS(svgNS, 'circle');
-      circle.setAttribute('cx', node.x); circle.setAttribute('cy', node.y);
-      circle.setAttribute('r', r);
-      circle.setAttribute('class', nodeClass);
-      g.appendChild(circle);
-
-      const icon = document.createElementNS(svgNS, 'text');
-      icon.setAttribute('x', node.x); icon.setAttribute('y', node.y);
-      icon.setAttribute('class', 'net-node-icon');
-      icon.setAttribute('font-size', iconSize);
-      icon.textContent = node.icon;
-      g.appendChild(icon);
-
-      layer.appendChild(g);
-      return g;
-    }
-
-    const studioGroup = makeNodeGroup(studioLayer, studio, 'url(#hiwGlowStudio)', 'net-node-studio', 28, 20);
-    const studioLabel = document.createElementNS(svgNS, 'text');
-    studioLabel.setAttribute('x', studio.x); studioLabel.setAttribute('y', studio.y + 46);
-    studioLabel.setAttribute('class', 'net-node-label hiw-node-label studio-label');
-    studioLabel.textContent = studio.name;
-    studioLabel.style.opacity = 0;
-    studioLabel.style.transition = 'opacity .4s ease';
-    studioLayer.appendChild(studioLabel);
-
-    const photoEditorGroup = makeNodeGroup(editorLayer, photoEditor, 'url(#hiwGlowEditor)', 'net-node-photo', 20, 15);
-    const photoEditorLabel = document.createElementNS(svgNS, 'text');
-    photoEditorLabel.setAttribute('x', photoEditor.x); photoEditorLabel.setAttribute('y', photoEditor.y - 30);
-    photoEditorLabel.setAttribute('class', 'net-node-label hiw-node-label');
-    photoEditorLabel.textContent = photoEditor.name;
-    photoEditorLabel.style.opacity = 0;
-    photoEditorLabel.style.transition = 'opacity .4s ease';
-    editorLayer.appendChild(photoEditorLabel);
-
-    const videoEditorGroup = makeNodeGroup(editorLayer, videoEditor, 'url(#hiwGlowEditor)', 'net-node-photo', 20, 15);
-    const videoEditorLabel = document.createElementNS(svgNS, 'text');
-    videoEditorLabel.setAttribute('x', videoEditor.x); videoEditorLabel.setAttribute('y', videoEditor.y - 30);
-    videoEditorLabel.setAttribute('class', 'net-node-label hiw-node-label');
-    videoEditorLabel.textContent = videoEditor.name;
-    videoEditorLabel.style.opacity = 0;
-    videoEditorLabel.style.transition = 'opacity .4s ease';
-    editorLayer.appendChild(videoEditorLabel);
-
-    const clientGroup = makeNodeGroup(clientLayer, client, 'url(#hiwGlowClient)', 'net-node-studio', 30, 22);
-    clientGroup.querySelector('circle:nth-child(2)').style.stroke = '#3fd48a';
-    const clientLabel = document.createElementNS(svgNS, 'text');
-    clientLabel.setAttribute('x', client.x); clientLabel.setAttribute('y', client.y + 54);
-    clientLabel.setAttribute('class', 'net-node-label hiw-node-label');
-    clientLabel.style.fill = '#3fd48a';
-    clientLabel.textContent = client.name;
-    clientLabel.style.opacity = 0;
-    clientLabel.style.transition = 'opacity .4s ease';
-    clientLayer.appendChild(clientLabel);
-
-    const photoGroups = photographers.map((p, idx) => {
-      const g = makeNodeGroup(photoLayer, p, 'url(#hiwGlowPhoto)', 'net-node-photo', 14, 12);
-      const label = document.createElementNS(svgNS, 'text');
-      label.setAttribute('x', p.x);
-      label.setAttribute('y', p.y + 34);
-      label.setAttribute('class', 'net-node-label hiw-node-label');
-      label.textContent = 'Photographer ' + (idx + 1);
-      label.style.opacity = 0;
-      label.style.transition = 'opacity .4s ease';
-      photoLayer.appendChild(label);
-      // tracks how many shoots this photographer has sent from their
-      // current spot, and how many they'll do before fading away and
-      // relocating somewhere new (1 or 2, decided fresh each time)
-      return { node: p, el: g, label, shootsSinceMove: 0, fadeAfterShoots: 1 + Math.floor(Math.random() * 2) };
-    });
-
-    // scattered new-client nodes for the crowd sequence - hidden until
-    // their photographer's shoot actually arrives, styled the same as
-    // the original client node (green stroke) since they represent the
-    // same kind of destination, just appearing wherever they land
-    const scatteredClientGroups = scatteredClients.map(c => {
-      const g = makeNodeGroup(clientLayer, c, 'url(#hiwGlowClient)', 'net-node-studio', 22, 17);
-      g.querySelector('circle:nth-child(2)').style.stroke = '#3fd48a';
-      const label = document.createElementNS(svgNS, 'text');
-      label.setAttribute('x', c.x); label.setAttribute('y', c.y + 40);
-      label.setAttribute('class', 'net-node-label hiw-node-label');
-      label.style.fill = '#3fd48a';
-      label.textContent = c.name;
-      label.style.opacity = 0;
-      label.style.transition = 'opacity .4s ease';
-      clientLayer.appendChild(label);
-      return { node: c, el: g, label };
-    });
-
-    // editor progress panel (HTML overlay, positioned via JS to track the
-    // photo editor node's on-screen position)
-    const editorPanel = document.createElement('div');
-    editorPanel.className = 'hiw-editor-panel hiw-editor-panel-multi hiw-dock-left';
-    editorPanel.innerHTML = `
-      <div class="hiw-editor-panel-label">Editing progress</div>
-      <div class="hiw-editor-rows" id="hiw-editor-rows"></div>
-    `;
-    stage.appendChild(editorPanel);
-    const editorRows = editorPanel.querySelector('#hiw-editor-rows');
-
-    // a matching status panel shown briefly right when low-res proxies
-    // land at the editor - same visual treatment as the editing-progress
-    // panel above, but a one-line status rather than a live progress bar.
-    // Only one of these panels is ever visible at a time: this one hides
-    // itself right before the editing-progress panel appears.
-    const loResPanel = document.createElement('div');
-    loResPanel.className = 'hiw-editor-panel hiw-dock-left';
-    loResPanel.innerHTML = `
-      <div class="hiw-editor-panel-label">Low-res raw proxies</div>
-      <div class="hiw-editor-panel-status">Sent to editor</div>
-    `;
-    stage.appendChild(loResPanel);
-
-    // a status panel showing the high-res transfer happening, positioned
-    // near the studio (its destination) rather than the editor - this
-    // runs concurrently with the editing-progress panel, since the two
-    // things are genuinely happening at the same time
-    const hiResPanel = document.createElement('div');
-    hiResPanel.className = 'hiw-editor-panel hiw-dock-right';
-    hiResPanel.innerHTML = `
-      <div class="hiw-editor-panel-label">High-res originals</div>
-      <div class="hiw-editor-panel-status">Sending to studio</div>
-    `;
-    stage.appendChild(hiResPanel);
-
-    // a matching status panel for the very first beat of the walkthrough
-    // - the photographer shooting on site - shown briefly (about a
-    // second) before the low-res panel above takes its place
-    const photographerPanel = document.createElement('div');
-    photographerPanel.className = 'hiw-editor-panel hiw-editor-panel-wide hiw-dock-top';
-    photographerPanel.innerHTML = `
-      <div class="hiw-editor-panel-label">Photographer</div>
-      <div class="hiw-editor-panel-status">Using the Shootflow app to send the shoot</div>
-    `;
-    stage.appendChild(photographerPanel);
-
-    function positionOverlay(el, node, offsetX, offsetY) {
-      // converts an SVG-space node position into a percentage position
-      // within the .hiw-stage box, so the HTML overlay tracks it even as
-      // the SVG scales responsively
-      const leftPct = (node.x / W) * 100;
-      const topPct = (node.y / H) * 100;
-      el.style.left = `calc(${leftPct}% + ${offsetX}px)`;
-      el.style.top = `calc(${topPct}% + ${offsetY}px)`;
-    }
-    positionOverlay(editorPanel, photoEditor, -75, 34);
-    positionOverlay(loResPanel, photoEditor, -75, 34); // same spot as the editing panel - only one shows at a time
-    positionOverlay(hiResPanel, studio, 40, 50); // near the studio - its destination, and runs alongside the editing panel
-    positionOverlay(photographerPanel, photoGroups[0].node, -75, -60); // near the solo photographer, above the node
-
-    // node captions (small floating labels that appear briefly to
-    // introduce each node during the scroll-intro phase)
-    function makeCaption(text) {
-      const el = document.createElement('div');
-      el.className = 'hiw-node-caption';
-      el.textContent = text;
-      stage.appendChild(el);
-      return el;
-    }
-
-    // draws a short leader line between a caption and the node it
-    // describes, so it's visually obvious which label belongs to which
-    // node - positioned using the same percentage+pixel-offset scheme as
-    // positionOverlay itself, so it tracks correctly as the stage resizes
-    function makeConnector(node, captionOffsetX, captionOffsetY) {
-      const el = document.createElement('div');
-      el.className = 'hiw-node-connector';
-
-      // anchor the line at the NODE's actual position (no offset) - the
-      // line then extends toward the caption, which sits at
-      // node-position + (captionOffsetX, captionOffsetY)
-      const leftPct = (node.x / W) * 100;
-      const topPct = (node.y / H) * 100;
-
-      const length = Math.hypot(captionOffsetX, captionOffsetY);
-      const angleRad = Math.atan2(captionOffsetY, captionOffsetX);
-      const angleDeg = angleRad * (180 / Math.PI);
-
-      el.style.left = `calc(${leftPct}%)`;
-      el.style.top = `calc(${topPct}%)`;
-      el.style.width = length + 'px';
-      el.style.transform = `rotate(${angleDeg}deg)`;
-      el.style.transformOrigin = '0% 50%';
-
-      stage.appendChild(el);
-      return el;
-    }
-    // studio intro caption removed - its permanent node label already
-    // says what it is, matching the same reasoning as the editor nodes
-    // photo editor / video editor no longer get their own intro captions -
-    // their permanent node labels already say what they are, so a
-    // temporary caption repeating "Photo Editor" / "Video Editor" was
-    // redundant
-
-    // ---- path/particle helpers, matching the existing network animation's style ----
-    function makeStraightPath(from, to) {
-      return {
-        path: [{ x: from.x, y: from.y }, { x: to.x, y: to.y }],
-        totalLength: Math.hypot(to.x - from.x, to.y - from.y),
-      };
-    }
-    function pointOnPath(c, t) {
-      const a = c.path[0], b = c.path[1];
-      return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
-    }
-    function easeGravity(t) {
-      return 1 - Math.pow(1 - t, 2.2);
-    }
-    function drawLine(from, to) {
-      const line = document.createElementNS(svgNS, 'polyline');
-      line.setAttribute('points', `${from.x},${from.y} ${to.x},${to.y}`);
-      line.setAttribute('class', 'net-line');
-      const len = Math.hypot(to.x - from.x, to.y - from.y);
-      line.style.strokeDasharray = len;
-      line.style.strokeDashoffset = len;
-      lineLayer.appendChild(line);
-      return line;
-    }
-    function drawParticle(color) {
-      const dot = document.createElementNS(svgNS, 'circle');
-      dot.setAttribute('r', 2);
-      dot.setAttribute('fill', color);
-      dot.setAttribute('class', 'net-pulse');
-      dot.setAttribute('opacity', 0);
-      pulseLayer.appendChild(dot);
-      return dot;
-    }
-
-    // fires a small batch of particles once along a given path, calling
-    // onDone when the whole batch has arrived. Purely time-based (no
-    // looping) - used throughout the one-shot walkthrough below.
-    function fireBatch(fromNode, toNode, opts) {
-      opts = opts || {};
-      const count = opts.count || 10;
-      const travel = opts.travel || 1400;
-      const spread = opts.spread || 500;
-      const color = opts.color || '#34C1C9';
-      const onDone = opts.onDone;
-
-      const path = makeStraightPath(fromNode, toNode);
-      const line = drawLine(fromNode, toNode);
-      requestAnimationFrame(() => { line.style.strokeDashoffset = '0'; });
-
-      const particles = [];
-      for (let i = 0; i < count; i++) {
-        particles.push({ el: drawParticle(color), departAt: (i / count) * spread });
-      }
-
-      const start = performance.now();
-      let doneCalled = false;
-      function step(ts) {
-        const elapsed = ts - start;
-        let allDone = true;
-        particles.forEach(p => {
-          const local = elapsed - p.departAt;
-          if (local < 0) { allDone = false; return; }
-          if (local >= travel) { p.el.setAttribute('opacity', 0); return; }
-          allDone = false;
-          const rawT = local / travel;
-          const t = easeGravity(rawT);
-          const pos = pointOnPath(path, t);
-          p.el.setAttribute('cx', pos.x);
-          p.el.setAttribute('cy', pos.y);
-          const fade = Math.min(1, Math.min(rawT, 1 - rawT) * 10);
-          p.el.setAttribute('opacity', 0.35 + fade * 0.65);
-        });
-        if (!allDone) {
-          requestAnimationFrame(step);
-        } else if (!doneCalled) {
-          doneCalled = true;
-          if (onDone) onDone();
+    let started = false;
+    function play() {
+      if (started) return; started = true;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
+      const t0 = performance.now();
+      (function frame(now) {
+        const t = now - t0;
+        // step 1
+        steps[0].classList.add('on');
+        const f1 = clamp(t / T1);
+        setFill(el('h1-fill'), f1); el('h1-count').textContent = Math.round(f1 * 1861) + ' of 1861';
+        el('h1-t1').classList.toggle('show', t > 1000);
+        if (f1 >= 1) { el('h1-badge').textContent = 'Complete'; el('h1-badge').className = 'hiw3-badge green'; el('h1-label').textContent = 'Photos copied'; el('h1-t2').classList.add('show'); }
+        // step 2
+        const s2 = t - T1;
+        if (s2 > 0) {
+          arrows[0].classList.add('on'); steps[1].classList.add('on');
+          el('h2-t1').classList.add('show');
+          const f2 = clamp((s2 - 300) / (T2 - 300));
+          setFill(el('h2-fill'), f2); el('h2-pct').textContent = Math.round(f2 * 100) + '%';
+          if (f2 > 0 && f2 < 1) { el('h2-badge').textContent = 'Editing'; el('h2-badge').className = 'hiw3-badge purple'; }
+          if (f2 >= 1) { el('h2-badge').textContent = 'Edited'; el('h2-badge').className = 'hiw3-badge green'; el('h2-t2').classList.add('show'); }
         }
-      }
-      requestAnimationFrame(step);
-    }
-
-    // ---- scroll-driven intro (studio -> photo editor -> video editor) ----
-    // node reveal timing only - the heading text that used to narrate
-    // each step was removed since the popup boxes already explain what
-    // each node is
-    const STEP_COUNT = 5;
-    const STEP_DURATION = 700; // ms each intro step holds before advancing to the next
-
-    let walkthroughStarted = false;
-
-    function showStep(stepIndex) {
-      if (stepIndex >= 0) {
-        studioGroup.style.opacity = 1;
-        studioLabel.style.opacity = 1;
-      }
-      if (stepIndex >= 1) {
-        photoGroups[0].el.style.opacity = 1;
-        photoGroups[0].label.style.opacity = 1;
-      }
-      if (stepIndex >= 2) {
-        photoEditorGroup.style.opacity = 1;
-        photoEditorLabel.style.opacity = 1;
-      }
-      if (stepIndex >= 3) {
-        videoEditorGroup.style.opacity = 1;
-        videoEditorLabel.style.opacity = 1;
-      }
-      if (stepIndex >= 4) {
-        // the client appears last, right before the walkthrough begins
-        clientGroup.style.opacity = 1;
-        clientLabel.style.opacity = 1;
-      }
-    }
-
-    // plays the five intro steps one at a time on a fixed timer, then
-    // starts the one-shot walkthrough - runs automatically, once, the
-    // first time the section is scrolled into view (see the
-    // IntersectionObserver below), rather than being driven by how far
-    // the user has scrolled
-    function playIntroThenWalkthrough() {
-      for (let i = 0; i < STEP_COUNT; i++) {
-        setTimeout(() => showStep(i), i * STEP_DURATION);
-      }
-
-      setTimeout(() => {
-        if (walkthroughStarted) return; // guards against any duplicate trigger
-        walkthroughStarted = true;
-        runWalkthrough();
-      }, STEP_COUNT * STEP_DURATION);
-    }
-
-    const sectionObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting && !walkthroughStarted) {
-          playIntroThenWalkthrough();
+        // step 3
+        const s3 = t - T1 - T2;
+        if (s3 > 0) {
+          arrows[1].classList.add('on'); steps[2].classList.add('on');
+          tiles.forEach((tile, i) => tile.classList.toggle('show', s3 > 250 + i * 250));
+          el('h3-link').classList.toggle('show', s3 > 1900);
         }
-      });
-    }, { threshold: 0.4 });
-    sectionObserver.observe(section);
-
-    // separate, lightweight visibility flag for the indefinite repeat
-    // loop below (once the initial walkthrough has finished) - pauses
-    // it while the section is off-screen rather than letting it keep
-    // firing particle batches and timers forever in the background
-    let repeatLoopVisible = false;
-    const repeatLoopObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => { repeatLoopVisible = entry.isIntersecting; });
-    }, { threshold: 0.05 });
-    repeatLoopObserver.observe(section);
-
-    // ---- one-shot walkthrough ----
-    // Starts with a single photographer to teach the low-res-then-high-res
-    // sequence clearly, carries that one shoot all the way through editing
-    // and delivery to the client, THEN brings the rest of the
-    // photographers in together to show the same thing happening at
-    // scale, simultaneously, ending in a second, bigger delivery.
-    function runWalkthrough() {
-      const soloPhotographer = photoGroups[0];
-      const restOfPhotographers = photoGroups.slice(1);
-
-      // stage 1: just the one photographer fades in, with an introduction
-      soloPhotographer.el.style.opacity = 1;
-      photoGroups[0].label.style.opacity = 1;
-      requestAnimationFrame(() => { photographerPanel.classList.add('show'); });
-
-      setTimeout(() => {
-        // only one status panel at a time - this one hides right before
-        // the low-res panel below takes its place
-        photographerPanel.classList.remove('show');
-
-        // stage 2: this one photographer's low-res proxy goes straight to
-        // the photo editor - it doesn't route via the studio first, so
-        // editing can start as fast as possible
-        requestAnimationFrame(() => {
-          loResPanel.classList.add('show');
-        });
-
-        fireBatch(soloPhotographer.node, photoEditor, { count: 8, travel: 500, spread: 150, color: '#7a6ee6', onDone: () => {
-          // only one status panel is visible at a time - hide the
-          // low-res panel right as the editing-progress panel takes over
-          loResPanel.classList.remove('show');
-          editorPanel.classList.add('show');
-
-          // editing starts the INSTANT low-res lands - not after waiting
-          // for high-res. startEditing (with sendHiRes:true) starts the
-          // editing-progress bar climbing and fires the high-res transfer
-          // to the studio at the same moment, so both run concurrently;
-          // delivery only proceeds once both have actually finished.
-          startEditing([soloPhotographer], true, introduceRestOfPhotographers);
-        }});
-      }, 2200); // longer message needs more time to actually read than the previous short one did
-
-      function introduceRestOfPhotographers() {
-        // the rest of the photographers fade in together, to show that
-        // many photographers can do the same thing at once - only once
-        // the first shoot has already made it all the way to the client.
-        // Their scattered clients appear at the same time, not later
-        // when their shoot happens to arrive - they're part of the map
-        // from the start of this round, just like the photographers are.
-        const crowdCaption = makeCaption('Every photographer does this at the same time');
-        positionOverlay(crowdCaption, { x: CENTER.x, y: studio.y + 190 }, -140, 0);
-        restOfPhotographers.forEach((g, i) => {
-          setTimeout(() => {
-            g.el.style.opacity = 1;
-            g.label.style.opacity = 1;
-          }, i * 90);
-        });
-        scatteredClientGroups.forEach((c, i) => {
-          setTimeout(() => {
-            c.el.style.opacity = 1;
-            c.label.style.opacity = 1;
-          }, i * 90);
-        });
-        requestAnimationFrame(() => { crowdCaption.classList.add('show'); });
-
-        setTimeout(() => {
-          crowdCaption.classList.remove('show');
-          runFullCrowdSequence();
-        }, restOfPhotographers.length * 90 + 1400);
-      }
-
-      function runFullCrowdSequence() {
-        // low-res proxies no longer wait for one shared bar - the
-        // low-res panel is just a brief "sending" indicator, since
-        // editing itself now starts independently per shoot below
-        editorPanel.classList.remove('show');
-        loResPanel.classList.add('show');
-
-        // photographers upload at meaningfully different times - each
-        // gets its own slot across the window with a little jitter, so
-        // there's always genuine visible separation between them rather
-        // than a small chance of several landing close together by pure
-        // random luck
-        const SEND_WINDOW = 4200;
-        const slotWidth = SEND_WINDOW / photoGroups.length;
-        const sendDelays = photoGroups.map((g, idx) => idx * slotWidth + Math.random() * slotWidth * 0.7);
-
-        let loArrivedCount = 0;
-        let deliveredCount = 0;
-        let beatShown = false;
-
-        photoGroups.forEach((g, i) => {
-          setTimeout(() => {
-            sendOneShoot(g, i, () => {
-              loArrivedCount++;
-              if (loArrivedCount === photoGroups.length) loResPanel.classList.remove('show');
-            }, () => {
-              deliveredCount++;
-              // the "behind the scenes" explanation is a one-time beat,
-              // shown once the first full round has genuinely finished -
-              // after that the diagram just keeps quietly cycling more
-              // shoots through in the background, indefinitely, without
-              // repeating the explanation every time
-              if (!beatShown && deliveredCount === photoGroups.length) {
-                beatShown = true;
-                showBehindTheScenesBeat(() => { scheduleNextShoot(g, i); });
-              } else if (beatShown) {
-                scheduleNextShoot(g, i);
-              }
-            });
-          }, sendDelays[i]);
-        });
-      }
-
-      // after a pause, this photographer sends another shoot - and once
-      // IT delivers, schedules the next one after them too, so the whole
-      // diagram keeps cycling new shoots through indefinitely rather
-      // than stopping once the first round is done
-      // moves a photographer's node (and its label) to a fresh random
-      // spot - updates the underlying circle/glow/icon coordinates
-      // directly rather than recreating the DOM elements, and keeps the
-      // node's own object (g.node) in sync so anything reading its
-      // position afterward (particle paths, label lookups) sees the
-      // new location
-      function relocatePhotographerNode(g) {
-        const pos = randomPhotographerPos(Math.floor(Math.random() * photoCount), photoCount);
-        g.node.x = pos.x;
-        g.node.y = pos.y;
-        const glow = g.el.children[0], circle = g.el.children[1], icon = g.el.children[2];
-        if (glow) { glow.setAttribute('cx', pos.x); glow.setAttribute('cy', pos.y); }
-        if (circle) { circle.setAttribute('cx', pos.x); circle.setAttribute('cy', pos.y); }
-        if (icon) { icon.setAttribute('x', pos.x); icon.setAttribute('y', pos.y); }
-        if (g.label) { g.label.setAttribute('x', pos.x); g.label.setAttribute('y', pos.y + 34); }
-      }
-
-      function scheduleNextShoot(g, i) {
-        const REPEAT_PAUSE_MIN = 1500, REPEAT_PAUSE_MAX = 4000;
-        const pause = REPEAT_PAUSE_MIN + Math.random() * (REPEAT_PAUSE_MAX - REPEAT_PAUSE_MIN);
-        setTimeout(() => {
-          // this loop runs indefinitely, so it pauses itself while the
-          // section is scrolled out of view rather than continuing to
-          // fire particle batches and timers off-screen forever - it
-          // simply checks again shortly after instead of sending
-          if (!repeatLoopVisible) {
-            setTimeout(() => scheduleNextShoot(g, i), 1000);
-            return;
-          }
-
-          // after a shoot or two at the same spot, this photographer
-          // fades out, relocates somewhere new, then fades back in and
-          // carries on - reads as one photographer wrapping up and a
-          // new one showing up nearby, rather than the same six dots
-          // sitting in the same six spots forever
-          if (g.shootsSinceMove >= g.fadeAfterShoots) {
-            g.el.style.opacity = 0;
-            if (g.label) g.label.style.opacity = 0;
-            setTimeout(() => {
-              relocatePhotographerNode(g);
-              g.shootsSinceMove = 0;
-              g.fadeAfterShoots = 1 + Math.floor(Math.random() * 2); // 1 or 2 shoots before the next move
-              // a beat after relocating, fade back in at the new spot
-              setTimeout(() => {
-                g.el.style.opacity = 1;
-                if (g.label) g.label.style.opacity = 1;
-                sendNextAfterMove();
-              }, 500);
-            }, 400); // matches the .4s node fade-out transition
-            return;
-          }
-
-          sendNextAfterMove();
-
-          function sendNextAfterMove() {
-            // a brief pop as this photographer starts a fresh shoot
-            const nodeCircle = g.el.querySelector('circle:nth-child(2)');
-            if (nodeCircle) {
-              nodeCircle.classList.remove('hiw-client-bounce');
-              void nodeCircle.getBBox();
-              nodeCircle.classList.add('hiw-client-bounce');
-            }
-            g.shootsSinceMove++;
-            sendOneShoot(g, i, () => {}, () => { scheduleNextShoot(g, i); });
-          }
-        }, pause);
-      }
-
-      // sends one photographer's shoot all the way through: low-res to
-      // the editor (with video following alongside), high-res streaming
-      // to the studio while editing happens, then delivery to that
-      // photographer's client. Calls onLowResArrived once the low-res
-      // lands, and onDelivered once the whole thing has finished -
-      // shared by both the initial crowd round and every repeat round
-      // after it.
-      function sendOneShoot(g, i, onLowResArrived, onDelivered) {
-        fireBatch(g.node, photoEditor, { count: 6, travel: 1000, spread: 250, color: '#7a6ee6', onDone: () => {
-          onLowResArrived();
-
-          // the editor can work on several shoots at once (an editing
-          // house, not a single editor) - so a shoot starts being
-          // edited the instant its own low-res lands, without waiting
-          // for whichever other shoots are already in progress to
-          // finish first
-          const destination = i === 0
-            ? { node: client, group: clientGroup, label: null, isOriginal: true }
-            : (() => {
-                const scattered = scatteredClientGroups[i - 1];
-                return { node: scattered.node, group: scattered.el, label: scattered.label, isOriginal: false };
-              })();
-          startEditing([g], true, onDelivered, [destination], 1800, 1200, 'Photographer ' + (i + 1));
-        }});
-        fireBatch(g.node, videoEditor, { count: 4, travel: 1600, spread: 350, color: '#5B3FD6' });
-      }
-
-      // creates one small progress-bar row inside the shared editor
-      // panel - each concurrently-edited shoot gets its own row, added
-      // when its editing starts and removed once it's hand off to
-      // delivery, so several shoots can visibly be "in the editor" at
-      // the same time rather than sharing one single bar
-      function createEditorRow(label) {
-        const row = document.createElement('div');
-        row.className = 'hiw-editor-row';
-        row.innerHTML = `
-          <div class="hiw-editor-row-label">${label}</div>
-          <div class="hiw-editor-row-track"><div class="hiw-editor-row-fill"></div></div>
-          <div class="hiw-editor-row-pct">0%</div>
-        `;
-        editorRows.appendChild(row);
-        return {
-          el: row,
-          fill: row.querySelector('.hiw-editor-row-fill'),
-          pct: row.querySelector('.hiw-editor-row-pct'),
-        };
-      }
-
-      // shared editing pass - runs once per shoot. Several of these can
-      // be active at the same time (an editing house with more than one
-      // editor working in parallel), each with its own row in the
-      // shared panel, its own high-res stream, and its own delivery -
-      // no shoot has to wait for another one to finish first.
-      // sendHiRes controls whether this function fires the high-res
-      // transfer itself, or whether that's already been sent separately
-      // (as it is for the solo photographer, whose high-res transfer is
-      // the dedicated "4x slower" demonstration in stage 3 above).
-      function startEditing(group, sendHiRes, onComplete, destinations, editDuration, deliveryTravel, rowLabel) {
-        const EDIT_DURATION = editDuration || 5000; // solo demo defaults to a slow, deliberate 5s; the crowd queue passes its own faster pace
-        const editStart = performance.now();
-        editorPanel.classList.add('show');
-        const row = createEditorRow(rowLabel || 'Editing');
-
-        let hiArrived = group.length; // assume already arrived unless sendHiRes says otherwise
-        if (sendHiRes) {
-          hiArrived = 0;
-          hiResPanel.classList.add('show');
-          // high-res streams from this group to the studio CONSTANTLY
-          // throughout the editing window - many small, closely-spaced
-          // waves rather than a few widely-spaced ones, so particles are
-          // essentially always visible in transit rather than arriving
-          // in a few visible pulses. Wave count scales down for smaller
-          // groups (a single photographer in the queue doesn't need the
-          // same density as six sending at once) so the stream still
-          // reads as one person's files, not an implausible flood.
-          const HI_RES_WAVE_COUNT = group.length > 1 ? 12 : 5;
-          const HI_RES_WAVE_TRAVEL = 1400;
-          const HI_RES_WAVE_INTERVAL = EDIT_DURATION / HI_RES_WAVE_COUNT;
-
-          function launchHiResWave(isLastWave) {
-            // photographers within this wave are staggered slightly too,
-            // rather than all departing for the studio in the same
-            // instant - reads as individual people sending at their own
-            // pace even within one wave of the ongoing stream
-            const WITHIN_WAVE_STAGGER = 60;
-            group.forEach((g, i) => {
-              setTimeout(() => {
-                fireBatch(g.node, studio, { count: 2, travel: HI_RES_WAVE_TRAVEL, spread: 200, color: '#42708F', onDone: () => {
-                  if (isLastWave) {
-                    hiArrived++;
-                    if (hiArrived >= group.length) hiResPanel.classList.remove('show');
-                  }
-                }});
-              }, i * WITHIN_WAVE_STAGGER);
-            });
-          }
-          for (let w = 0; w < HI_RES_WAVE_COUNT; w++) {
-            const isLastWave = w === HI_RES_WAVE_COUNT - 1;
-            setTimeout(() => launchHiResWave(isLastWave), w * HI_RES_WAVE_INTERVAL);
-          }
-        }
-
-        function tickEdit(ts) {
-          const t = Math.min(1, (ts - editStart) / EDIT_DURATION);
-          row.fill.style.width = (t * 100) + '%';
-          row.pct.textContent = Math.round(t * 100) + '%';
-          if (t < 1) {
-            requestAnimationFrame(tickEdit);
-          } else {
-            // editing finished - wait for high-res to have fully arrived
-            // too before applying edits and sending to the client
-            waitForHiRes();
-          }
-        }
-        requestAnimationFrame(tickEdit);
-
-        function waitForHiRes() {
-          if (hiArrived >= group.length) {
-            applyEditsAndDeliver(onComplete, destinations, deliveryTravel, row);
-          } else {
-            setTimeout(waitForHiRes, 150);
-          }
-        }
-      }
-
-      // fires the delivery "impact" treatment (burst ring, bounce, bold
-      // label) for one specific destination node - shared by both the
-      // single-client solo delivery and the multi-client crowd delivery
-      function fireDeliveryImpact(destNode, destGroup) {
-        const burst = document.createElementNS(svgNS, 'circle');
-        burst.setAttribute('cx', destNode.x);
-        burst.setAttribute('cy', destNode.y);
-        burst.setAttribute('r', 36);
-        burst.setAttribute('class', 'hiw-delivery-burst');
-        clientSeparatorLayer.appendChild(burst);
-        requestAnimationFrame(() => { burst.classList.add('fire'); });
-
-        const nodeCircle = destGroup.querySelector('circle:nth-child(2)');
-        nodeCircle.classList.remove('hiw-client-bounce');
-        void nodeCircle.getBBox(); // restart the CSS animation
-        nodeCircle.classList.add('hiw-client-bounce');
-      }
-
-      function applyEditsAndDeliver(onComplete, destinations, deliveryTravel, row) {
-        // destinations defaults to the single original client, for the
-        // solo photographer's delivery. The crowd pass instead passes
-        // the scattered per-photographer client list, so each shoot
-        // visibly goes to its own new client rather than all funneling
-        // into the same node.
-        const dests = destinations || [{ node: client, group: clientGroup, label: null, isOriginal: true }];
-        // the solo demo travels slowly and deliberately (2200ms/leg) so
-        // it's easy to follow the first time; the crowd queue moves
-        // faster so six sequential individual deliveries don't drag out
-        const travel = deliveryTravel || 2200;
-
-        row.pct.textContent = 'Applying edits...';
-        row.fill.style.background = 'linear-gradient(90deg, #3fd48a, var(--cyan))';
-
-        setTimeout(() => {
-          // two distinct legs so the journey is easy to actually follow:
-          // the finished edit first travels from the editor back to the
-          // studio, then - as a separate, visible step - the studio
-          // sends the completed shoot on to the client(s)
-          fireBatch(photoEditor, studio, { count: 10, travel: travel, spread: 400, color: '#3fd48a', onDone: () => {
-            let arrivedCount = 0;
-
-            // clients each receive their delivery at a different moment
-            // too - staggered departures from the studio rather than
-            // every shoot arriving in the same instant
-            const DELIVERY_STAGGER = 260;
-            dests.forEach((dest, i) => {
-              setTimeout(() => {
-                fireBatch(studio, dest.node, { count: 12, travel: travel, spread: 400, color: '#3fd48a', onDone: () => {
-                  arrivedCount++;
-                  fireDeliveryImpact(dest.node, dest.group);
-
-                  if (arrivedCount === dests.length) {
-                    row.pct.textContent = 'Delivered';
-                    // this shoot is done - its row leaves the panel, so
-                    // whatever other rows are still in progress get to
-                    // keep the remaining space to themselves
-                    row.el.style.transition = 'opacity .3s ease';
-                    row.el.style.opacity = '0';
-                    setTimeout(() => row.el.remove(), 300);
-                    if (editorRows.children.length === 0) editorPanel.classList.remove('show');
-
-                    // the bold "Delivered!" label only makes sense
-                    // pinned to one spot - show it on the LAST
-                    // destination to actually receive its delivery,
-                    // since that's the moment this whole round
-                    // genuinely finishes
-                    const labelTarget = dest.node;
-                    const deliveredLabel = document.getElementById('hiw-delivered-label-instance');
-                    if (deliveredLabel) deliveredLabel.remove();
-                    const newLabel = document.createElement('div');
-                    newLabel.id = 'hiw-delivered-label-instance';
-                    newLabel.className = 'hiw-delivered-label';
-                    newLabel.textContent = 'Delivered!';
-                    stage.appendChild(newLabel);
-                    positionOverlay(newLabel, labelTarget, -50, 34);
-                    requestAnimationFrame(() => { newLabel.classList.add('show'); });
-
-                    // the sticky how-it-works section holds this
-                    // finished state in place as the user keeps
-                    // scrolling; the summary section that follows it in
-                    // normal document flow reveals itself via the
-                    // site's standard .reveal scroll observer, no
-                    // manual trigger needed here.
-                    // onComplete itself decides whether to show the
-                    // "behind the scenes" beat (only once, on the first
-                    // full round) - this just hands off to it directly
-                    // rather than showing the beat unconditionally on
-                    // every single delivery
-                    if (onComplete) {
-                      setTimeout(() => {
-                        newLabel.classList.remove('show');
-                        onComplete();
-                      }, 1300);
-                    }
-                  }
-                }});
-              }, i * DELIVERY_STAGGER);
-            });
-          }});
-        }, 900);
-      }
-
-      // a brief, prominent text beat shown right after the solo
-      // photographer's shoot has fully delivered, and before the rest of
-      // the crowd appears - makes the "no manual work, much faster than
-      // uploading the whole shoot" point explicitly, at the exact moment
-      // it's most relevant
-      function showBehindTheScenesBeat(onDone) {
-        const beat = document.createElement('div');
-        beat.className = 'hiw-beat';
-        beat.innerHTML = `
-          <div class="hiw-beat-title">All of this happens in the background</div>
-          <div class="hiw-beat-text">No manual uploads, no waiting - this is dramatically faster than uploading the whole shoot and waiting for the editor to even start.</div>
-        `;
-        stage.appendChild(beat);
-        requestAnimationFrame(() => { beat.classList.add('show'); });
-
-        setTimeout(() => {
-          beat.classList.remove('show');
-          setTimeout(() => {
-            beat.remove();
-            onDone();
-          }, 400);
-        }, 2600);
-      }
+        if (t < T1 + T2 + T3) requestAnimationFrame(frame); else finish();
+      })(t0);
     }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) play(); }), { threshold: 0.35 }).observe(grid);
+    } else play();
   })();
 
   (function initNetwork() {
